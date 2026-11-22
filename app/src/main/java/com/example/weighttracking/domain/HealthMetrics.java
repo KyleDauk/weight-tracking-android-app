@@ -1,4 +1,17 @@
-package com.example.weighttracking;
+/*
+ * File:     HealthMetrics.java
+ * Author:   Kyle Dauk
+ * Course:   CS 499 Computer Science Capstone, SNHU
+ * Date:     November 2026
+ * Version:  2.0 (Enhancement One: software design and engineering).
+ *           Version 1.0 written for CS 360, Mobile Architecture and
+ *           Programming (August 2026).
+ * Purpose:  BMI and waist-to-hip ratio formulas and their category thresholds.
+ */
+package com.example.weighttracking.domain;
+
+import com.example.weighttracking.R;
+import com.example.weighttracking.data.UserProfile;
 
 /**
  * Body metric calculations, kept out of the activities so the formulas and

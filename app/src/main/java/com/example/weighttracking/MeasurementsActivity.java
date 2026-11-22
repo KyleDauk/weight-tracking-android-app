@@ -1,3 +1,14 @@
+/*
+ * File:     MeasurementsActivity.java
+ * Author:   Kyle Dauk
+ * Course:   CS 499 Computer Science Capstone, SNHU
+ * Date:     November 2026
+ * Version:  2.0 (Enhancement One: software design and engineering).
+ *           Version 1.0 written for CS 360, Mobile Architecture and
+ *           Programming (August 2026).
+ * Purpose:  Body measurements, BMI, waist-to-hip ratio, and measurement
+ *           history (view layer only).
+ */
 package com.example.weighttracking;
 
 import android.app.DatePickerDialog;
@@ -8,40 +19,39 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.weighttracking.data.MeasurementEntry;
+import com.example.weighttracking.domain.DateFormats;
+import com.example.weighttracking.viewmodel.MeasurementsViewModel;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
 /**
- * Body measurements, BMI, and the dated measurement history.
+ * Body measurements and the derived health metrics.
  *
- * BMI is always shown with its plain-language category, because a user who
- * does not already know what 27.0 means learns nothing from the number alone.
- * Categories follow the CDC adult ranges.
- *
- * The history grid exists for the recomposition user in the Project One
- * proposal, who tracks how waist and hip shift across months rather than
- * watching the scale. All reads and writes are scoped to the signed-in user
- * (Extras.USER_ID) through DatabaseHelper.
+ * BMI is always shown with its plain-language category (CDC adult ranges),
+ * and the waist-to-hip ratio with the WHO threshold for the sex on the
+ * profile. All calculations and data access moved to MeasurementsViewModel.
  */
-public class MeasurementsActivity extends AppCompatActivity
+public class MeasurementsActivity extends SecureActivity
         implements MeasurementAdapter.OnDeleteClickListener {
 
-    private DatabaseHelper dbHelper;
-    private long userId;
+    private static final String STATE_DATE = "measure_date_millis";
+
+    private MeasurementsViewModel viewModel;
 
     private final Calendar selectedDate = Calendar.getInstance();
+    private final List<MeasurementEntry> history = new ArrayList<>();
+    private MeasurementAdapter adapter;
 
     private TextInputEditText editHeight;
     private TextInputEditText editWaist;
@@ -49,22 +59,25 @@ public class MeasurementsActivity extends AppCompatActivity
     private TextInputEditText editMeasureDate;
     private TextInputLayout layoutWaist;
     private TextInputLayout layoutHip;
+    private TextInputLayout layoutDate;
     private TextView textBmiScore;
     private TextView textBmiCategory;
     private TextView textWhrScore;
     private TextView textWhrCategory;
     private TextView textEmpty;
 
-    private final List<MeasurementEntry> history = new ArrayList<>();
-    private MeasurementAdapter adapter;
+    /** True while the height field is filled from storage, so the text
+     *  watcher does not treat that as the user typing. */
+    private boolean fillingHeight;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!ensureSignedIn()) {
+            return;
+        }
         setContentView(R.layout.activity_measurements);
-
-        dbHelper = new DatabaseHelper(this);
-        userId = getIntent().getLongExtra(Extras.USER_ID, -1);
+        viewModel = viewModel(MeasurementsViewModel.class);
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
@@ -75,16 +88,17 @@ public class MeasurementsActivity extends AppCompatActivity
         editMeasureDate = findViewById(R.id.editMeasureDate);
         layoutWaist = findViewById(R.id.layoutWaist);
         layoutHip = findViewById(R.id.layoutHip);
+        layoutDate = (TextInputLayout) editMeasureDate.getParent().getParent();
         textBmiScore = findViewById(R.id.textBmiScore);
         textBmiCategory = findViewById(R.id.textBmiCategory);
         textWhrScore = findViewById(R.id.textWhrScore);
         textWhrCategory = findViewById(R.id.textWhrCategory);
         textEmpty = findViewById(R.id.textMeasurementsEmpty);
 
-        // Height persists between visits, so BMI is available immediately
-        editHeight.setText(String.format(Locale.US, "%.0f",
-                dbHelper.getProfile(userId).getHeightInches()));
-
+        if (savedInstanceState != null) {
+            selectedDate.setTimeInMillis(savedInstanceState.getLong(STATE_DATE,
+                    selectedDate.getTimeInMillis()));
+        }
         showSelectedDate();
         editMeasureDate.setOnClickListener(v -> openDatePicker());
 
@@ -93,7 +107,6 @@ public class MeasurementsActivity extends AppCompatActivity
         adapter = new MeasurementAdapter(history, this);
         recycler.setAdapter(adapter);
 
-        // Recalculates as the user types, so the result never looks stale
         editHeight.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -101,7 +114,9 @@ public class MeasurementsActivity extends AppCompatActivity
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                recalculateBmi();
+                if (!fillingHeight) {
+                    viewModel.onHeightChanged(s.toString());
+                }
             }
 
             @Override
@@ -110,161 +125,96 @@ public class MeasurementsActivity extends AppCompatActivity
         });
 
         MaterialButton buttonSave = findViewById(R.id.buttonSaveMeasurements);
-        buttonSave.setOnClickListener(v -> saveMeasurement());
+        buttonSave.setOnClickListener(v ->
+                viewModel.save(text(editWaist), text(editHip), selectedDate));
 
-        recalculateBmi();
-        refreshHistory();
+        observeViewModel(savedInstanceState == null);
+        viewModel.load();
     }
 
-    private void refreshHistory() {
-        history.clear();
-        history.addAll(dbHelper.getAllMeasurements(userId));
-        adapter.notifyDataSetChanged();
-        textEmpty.setVisibility(history.isEmpty() ? View.VISIBLE : View.GONE);
-        updateWaistToHip();
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putLong(STATE_DATE, selectedDate.getTimeInMillis());
     }
 
-    /**
-     * Waist-to-hip ratio from the most recent measurement. The category comes
-     * from HealthMetrics, which applies the WHO threshold matching the sex on
-     * the profile and declines to guess when none is recorded.
-     */
-    private void updateWaistToHip() {
-        if (history.isEmpty()) {
-            textWhrScore.setText(R.string.bmi_placeholder);
-            textWhrCategory.setText(R.string.whr_needs_measurement);
-            return;
-        }
+    private void observeViewModel(boolean firstCreate) {
+        viewModel.getStoredHeight().observe(this, height -> {
+            // After a rotation the field already holds what the user typed.
+            if (height != null && firstCreate && text(editHeight).isEmpty()) {
+                fillingHeight = true;
+                editHeight.setText(String.format(Locale.US, "%.0f", height));
+                fillingHeight = false;
+            }
+        });
 
-        MeasurementEntry latest = history.get(0);
-        double ratio = HealthMetrics.waistToHipRatio(
-                latest.getWaistInches(), latest.getHipInches());
+        viewModel.getBmi().observe(this, metric -> {
+            textBmiScore.setText(metric.value == null
+                    ? getString(R.string.bmi_placeholder)
+                    : String.format(Locale.US, "%.1f", metric.value));
+            textBmiCategory.setText(metric.labelRes);
+        });
 
-        if (ratio <= 0) {
-            textWhrScore.setText(R.string.bmi_placeholder);
-            textWhrCategory.setText(R.string.whr_needs_measurement);
-            return;
-        }
+        viewModel.getWaistToHip().observe(this, metric -> {
+            textWhrScore.setText(metric.value == null
+                    ? getString(R.string.bmi_placeholder)
+                    : String.format(Locale.US, "%.2f", metric.value));
+            textWhrCategory.setText(metric.labelRes);
+        });
 
-        textWhrScore.setText(String.format(Locale.US, "%.2f", ratio));
-        textWhrCategory.setText(HealthMetrics.whrCategoryRes(
-                ratio, dbHelper.getProfile(userId).getSex()));
-    }
+        viewModel.getHistory().observe(this, list -> {
+            history.clear();
+            history.addAll(list);
+            adapter.notifyDataSetChanged();
+            textEmpty.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
+        });
 
-    /** Stores a dated waist and hip pair, then reloads the history grid. */
-    private void saveMeasurement() {
-        String waistText = editWaist.getText() == null
-                ? "" : editWaist.getText().toString().trim();
-        String hipText = editHip.getText() == null
-                ? "" : editHip.getText().toString().trim();
+        viewModel.getWaistError().observe(this, res ->
+                layoutWaist.setError(res == null ? null : getString(res)));
+        viewModel.getHipError().observe(this, res ->
+                layoutHip.setError(res == null ? null : getString(res)));
+        viewModel.getDateError().observe(this, res ->
+                layoutDate.setError(res == null ? null : getString(res)));
 
-        if (waistText.isEmpty()) {
-            layoutWaist.setError(getString(R.string.error_measurement_required));
-            return;
-        }
-        if (hipText.isEmpty()) {
-            layoutHip.setError(getString(R.string.error_measurement_required));
-            return;
-        }
+        viewModel.getSaved().observe(this, event -> {
+            if (event != null && event.getIfNotHandled() != null) {
+                editWaist.setText("");
+                editHip.setText("");
+            }
+        });
 
-        double waist;
-        double hip;
-        try {
-            waist = Double.parseDouble(waistText);
-            hip = Double.parseDouble(hipText);
-        } catch (NumberFormatException e) {
-            layoutWaist.setError(getString(R.string.error_weight_invalid));
-            return;
-        }
-
-        if (waist <= 0 || hip <= 0) {
-            layoutWaist.setError(getString(R.string.error_weight_invalid));
-            return;
-        }
-
-        layoutWaist.setError(null);
-        layoutHip.setError(null);
-
-        String date = editMeasureDate.getText() == null
-                ? "" : editMeasureDate.getText().toString();
-        dbHelper.addMeasurement(userId, date, waist, hip);
-
-        editWaist.setText("");
-        editHip.setText("");
-
-        refreshHistory();
-        Toast.makeText(this, R.string.toast_measurement_saved, Toast.LENGTH_SHORT).show();
+        viewModel.getMessage().observe(this, event -> {
+            Integer res = event == null ? null : event.getIfNotHandled();
+            if (res != null) {
+                Toast.makeText(this, res, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     @Override
     public void onDeleteMeasurement(MeasurementEntry entry) {
-        dbHelper.deleteMeasurement(entry.getId());
-        refreshHistory();
-        Toast.makeText(this, R.string.toast_measurement_deleted, Toast.LENGTH_SHORT).show();
+        viewModel.delete(entry);
     }
-
-    /**
-     * Imperial BMI: 703 * pounds / inches^2, using the most recent weight.
-     */
-    private void recalculateBmi() {
-        String heightText = editHeight.getText() == null
-                ? "" : editHeight.getText().toString().trim();
-
-        if (heightText.isEmpty()) {
-            clearBmi(R.string.bmi_category_placeholder);
-            return;
-        }
-
-        double heightInches;
-        try {
-            heightInches = Double.parseDouble(heightText);
-        } catch (NumberFormatException e) {
-            clearBmi(R.string.bmi_category_placeholder);
-            return;
-        }
-
-        if (heightInches <= 0) {
-            clearBmi(R.string.bmi_category_placeholder);
-            return;
-        }
-
-        dbHelper.setHeight(userId, heightInches);
-
-        if (!dbHelper.hasAnyWeights(userId)) {
-            clearBmi(R.string.bmi_needs_weight);
-            return;
-        }
-
-        double weightPounds = dbHelper.getLatestWeight(userId);
-        double bmi = HealthMetrics.bmi(weightPounds, heightInches);
-
-        textBmiScore.setText(String.format(Locale.US, "%.1f", bmi));
-        textBmiCategory.setText(HealthMetrics.bmiCategoryRes(bmi));
-    }
-
-    private void clearBmi(int categoryRes) {
-        textBmiScore.setText(R.string.bmi_placeholder);
-        textBmiCategory.setText(categoryRes);
-    }
-
 
     private void openDatePicker() {
         DatePickerDialog dialog = new DatePickerDialog(
                 this,
                 (view, year, month, dayOfMonth) -> {
-                    selectedDate.set(Calendar.YEAR, year);
-                    selectedDate.set(Calendar.MONTH, month);
-                    selectedDate.set(Calendar.DAY_OF_MONTH, dayOfMonth);
+                    selectedDate.set(year, month, dayOfMonth);
                     showSelectedDate();
                 },
                 selectedDate.get(Calendar.YEAR),
                 selectedDate.get(Calendar.MONTH),
                 selectedDate.get(Calendar.DAY_OF_MONTH));
+        dialog.getDatePicker().setMaxDate(System.currentTimeMillis());
         dialog.show();
     }
 
     private void showSelectedDate() {
-        SimpleDateFormat format = new SimpleDateFormat("MMM d, yyyy", Locale.US);
-        editMeasureDate.setText(format.format(selectedDate.getTime()));
+        editMeasureDate.setText(DateFormats.format(selectedDate.getTime()));
+    }
+
+    private static String text(TextInputEditText field) {
+        return field.getText() == null ? "" : field.getText().toString();
     }
 }

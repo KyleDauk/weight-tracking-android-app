@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    SMS Notifications  (Project Two: SMS Notifications criterion)
+    Goal notifications (version 2.0; replaces the CS 360 SMS screen).
+    Author: Kyle Dauk. CS 499, November 2026.
 
     Explains why the permission is needed before asking, offers an explicit
     decline, and reports the outcome in the status area below. The copy states
-    plainly that declining does not break the rest of the app.
+    plainly that declining does not break the rest of the app. The phone
+    number field from version 1.0 was removed along with SMS.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -20,7 +22,7 @@
         android:layout_height="?attr/actionBarSize"
         android:background="@color/surface_card"
         app:navigationIcon="?attr/homeAsUpIndicator"
-        app:title="@string/sms_title"
+        app:title="@string/notifications_title"
         app:titleTextColor="@color/text_primary" />
 
     <ScrollView
@@ -38,14 +40,14 @@
             <ImageView
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:contentDescription="@string/cd_sms_icon"
-                android:src="@drawable/ic_sms" />
+                android:contentDescription="@string/cd_notifications_icon"
+                android:src="@drawable/ic_notifications" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_md"
-                android:text="@string/sms_heading"
+                android:text="@string/notifications_heading"
                 android:textColor="@color/text_primary"
                 android:textSize="@dimen/text_title"
                 android:textStyle="bold" />
@@ -55,25 +57,25 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_sm"
                 android:lineSpacingMultiplier="1.25"
-                android:text="@string/sms_body"
+                android:text="@string/notifications_body"
                 android:textColor="@color/text_secondary"
                 android:textSize="@dimen/text_body" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/buttonAllowSms"
+                android:id="@+id/buttonAllowNotifications"
                 style="@style/Widget.WeightTracking.Button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_lg"
-                android:text="@string/action_allow_sms" />
+                android:text="@string/action_allow_notifications" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/buttonSkipSms"
+                android:id="@+id/buttonSkipNotifications"
                 style="@style/Widget.WeightTracking.Button.Outlined"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_sm"
-                android:text="@string/action_skip_sms" />
+                android:text="@string/action_skip_notifications" />
 
             <!-- Status reflects the user's answer. Text carries the state, not
                  color alone, so it is readable without perceiving color. -->
@@ -86,56 +88,16 @@
                 app:cardElevation="1dp">
 
                 <TextView
-                    android:id="@+id/textSmsStatus"
+                    android:id="@+id/textNotificationStatus"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:padding="@dimen/space_md"
-                    android:text="@string/sms_status_unknown"
+                    android:text="@string/notifications_status_not_set"
                     android:textColor="@color/status_neutral"
                     android:textSize="@dimen/text_label"
-                    tools:text="Text notifications are on." />
+                    tools:text="Goal notifications are on." />
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Only meaningful once permission is granted, so
-                 SmsPermissionActivity shows or hides this whole group based
-                 on the current permission state rather than always
-                 displaying a field the app cannot yet act on. -->
-            <LinearLayout
-                android:id="@+id/groupPhoneNumber"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone"
-                tools:visibility="visible">
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/layoutPhoneNumber"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_lg"
-                    android:hint="@string/hint_phone_number"
-                    app:helperText="@string/phone_helper"
-                    style="@style/Widget.WeightTracking.TextField">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:textColor="@color/text_primary"
-                        android:id="@+id/editPhoneNumber"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:autofillHints="phone"
-                        android:inputType="phone"
-                        android:minHeight="@dimen/touch_target_min"
-                        android:textSize="@dimen/text_body" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/buttonSavePhone"
-                    style="@style/Widget.WeightTracking.Button.Outlined"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_sm"
-                    android:text="@string/action_save_phone" />
-            </LinearLayout>
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

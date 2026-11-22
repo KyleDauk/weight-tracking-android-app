@@ -27,4 +27,10 @@
         android:title="@string/menu_notifications"
         app:showAsAction="never" />
 
+    <!-- Version 2.0: explicit logout ends the session and clears the back stack. -->
+    <item
+        android:id="@+id/action_log_out"
+        android:title="@string/menu_log_out"
+        app:showAsAction="never" />
+
 </menu>

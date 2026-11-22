@@ -1,3 +1,13 @@
+/*
+ * File:     WeightAdapter.java
+ * Author:   Kyle Dauk
+ * Course:   CS 499 Computer Science Capstone, SNHU
+ * Date:     November 2026
+ * Version:  2.0 (Enhancement One: software design and engineering).
+ *           Version 1.0 written for CS 360, Mobile Architecture and
+ *           Programming (August 2026).
+ * Purpose:  Binds weight entries into the rows of the main grid.
+ */
 package com.example.weighttracking;
 
 import android.view.LayoutInflater;
@@ -8,6 +18,8 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.weighttracking.data.WeightEntry;
 
 import java.util.List;
 import java.util.Locale;

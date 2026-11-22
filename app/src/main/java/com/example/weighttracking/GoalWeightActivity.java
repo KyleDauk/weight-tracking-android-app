@@ -1,11 +1,20 @@
+/*
+ * File:     GoalWeightActivity.java
+ * Author:   Kyle Dauk
+ * Course:   CS 499 Computer Science Capstone, SNHU
+ * Date:     November 2026
+ * Version:  2.0 (Enhancement One: software design and engineering).
+ *           Version 1.0 written for CS 360, Mobile Architecture and
+ *           Programming (August 2026).
+ * Purpose:  Set the goal weight (view layer only).
+ */
 package com.example.weighttracking;
 
 import android.os.Bundle;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
-
+import com.example.weighttracking.viewmodel.GoalWeightViewModel;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
@@ -14,71 +23,53 @@ import com.google.android.material.textfield.TextInputLayout;
 import java.util.Locale;
 
 /**
- * Set the goal weight the app measures against.
- *
- * The stored goal is displayed above the input so it is always clear what is
- * being replaced. Reads and writes go through DatabaseHelper.getGoal() and
- * DatabaseHelper.setGoal(), scoped to the signed-in user (Extras.USER_ID).
+ * Set the goal weight the app measures against. The stored goal is shown
+ * above the input so it is clear what is being replaced. Validation and
+ * storage moved to GoalWeightViewModel.
  */
-public class GoalWeightActivity extends AppCompatActivity {
-
-    private DatabaseHelper dbHelper;
-    private long userId;
+public class GoalWeightActivity extends SecureActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!ensureSignedIn()) {
+            return;
+        }
         setContentView(R.layout.activity_goal_weight);
-
-        dbHelper = new DatabaseHelper(this);
-        userId = getIntent().getLongExtra(Extras.USER_ID, -1);
+        GoalWeightViewModel viewModel = viewModel(GoalWeightViewModel.class);
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
 
         TextView textCurrentGoal = findViewById(R.id.textCurrentGoal);
-        showCurrentGoal(textCurrentGoal);
-
         TextInputEditText editGoal = findViewById(R.id.editGoalWeight);
         TextInputLayout layoutGoal = (TextInputLayout) editGoal.getParent().getParent();
         MaterialButton buttonSaveGoal = findViewById(R.id.buttonSaveGoal);
 
-        buttonSaveGoal.setOnClickListener(v -> {
-            String entered = editGoal.getText() == null
-                    ? "" : editGoal.getText().toString().trim();
+        buttonSaveGoal.setOnClickListener(v -> viewModel.save(
+                editGoal.getText() == null ? "" : editGoal.getText().toString()));
 
-            if (entered.isEmpty()) {
-                layoutGoal.setError(getString(R.string.error_goal_required));
-                return;
+        // Null means no goal yet, so the card keeps its XML default text.
+        viewModel.getCurrentGoal().observe(this, goal -> {
+            if (goal != null) {
+                textCurrentGoal.setText(String.format(Locale.US, "%.1f", goal));
             }
-
-            double value;
-            try {
-                value = Double.parseDouble(entered);
-            } catch (NumberFormatException e) {
-                layoutGoal.setError(getString(R.string.error_weight_invalid));
-                return;
-            }
-
-            if (value <= 0) {
-                layoutGoal.setError(getString(R.string.error_weight_invalid));
-                return;
-            }
-
-            layoutGoal.setError(null);
-            dbHelper.setGoal(userId, value);
-            textCurrentGoal.setText(String.format(Locale.US, "%.1f", value));
-            Toast.makeText(this, R.string.toast_goal_saved, Toast.LENGTH_SHORT).show();
-            finish();
         });
-    }
+        viewModel.getGoalError().observe(this, res ->
+                layoutGoal.setError(res == null ? null : getString(res)));
+        viewModel.getFailure().observe(this, event -> {
+            Integer res = event == null ? null : event.getIfNotHandled();
+            if (res != null) {
+                Toast.makeText(this, res, Toast.LENGTH_LONG).show();
+            }
+        });
+        viewModel.getSaved().observe(this, event -> {
+            if (event != null && event.getIfNotHandled() != null) {
+                Toast.makeText(this, R.string.toast_goal_saved, Toast.LENGTH_SHORT).show();
+                finish();
+            }
+        });
 
-    /** -1 from getGoal() means nothing has been saved yet, so the card keeps
-     *  its XML default text ("No goal set yet") instead of showing "-1.0". */
-    private void showCurrentGoal(TextView textCurrentGoal) {
-        double goal = dbHelper.getGoal(userId);
-        if (goal >= 0) {
-            textCurrentGoal.setText(String.format(Locale.US, "%.1f", goal));
-        }
+        viewModel.load();
     }
 }

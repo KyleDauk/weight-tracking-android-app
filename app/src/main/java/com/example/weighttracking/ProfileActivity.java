@@ -1,3 +1,14 @@
+/*
+ * File:     ProfileActivity.java
+ * Author:   Kyle Dauk
+ * Course:   CS 499 Computer Science Capstone, SNHU
+ * Date:     November 2026
+ * Version:  2.0 (Enhancement One: software design and engineering).
+ *           Version 1.0 written for CS 360, Mobile Architecture and
+ *           Programming (August 2026).
+ * Purpose:  Profile screen: name, sex, date of birth, and training goal
+ *           (view layer only).
+ */
 package com.example.weighttracking;
 
 import android.app.DatePickerDialog;
@@ -6,35 +17,26 @@ import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
-
+import com.example.weighttracking.data.UserProfile;
+import com.example.weighttracking.domain.DateFormats;
+import com.example.weighttracking.viewmodel.ProfileViewModel;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
-import java.util.Locale;
 
 /**
  * Profile: name, sex, date of birth, and training goal.
  *
- * The training goal maps onto the three user types in the Project One
- * proposal. Selecting one changes the hint under the list, so the app tells
- * the user which number to watch rather than presenting every metric as
- * equally important: someone recomposing should be reading measurements, not
- * being told a flat scale means failure.
- *
- * The profile is read once in onCreate and kept in the profile field for the
- * life of the screen; saveProfile() mutates that same object and writes it
- * back whole, which is what keeps height and phone number (edited on other
- * screens) from being overwritten here even though this screen never shows
- * either field.
+ * The training goal maps to the three user types in the CS 360 proposal and
+ * changes the hint below the list, so the app names the number that matters
+ * for each goal. Loading and saving moved to ProfileViewModel; the screen
+ * now closes only after the save succeeds.
  */
-public class ProfileActivity extends AppCompatActivity {
+public class ProfileActivity extends SecureActivity {
 
-    private DatabaseHelper dbHelper;
-    private long userId;
+    private ProfileViewModel viewModel;
     private UserProfile profile;
 
     private final Calendar birthDate = Calendar.getInstance();
@@ -46,14 +48,16 @@ public class ProfileActivity extends AppCompatActivity {
     private TextView textGoalHint;
     private RadioGroup groupSex;
     private RadioGroup groupTrainingGoal;
+    private MaterialButton buttonSave;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!ensureSignedIn()) {
+            return;
+        }
         setContentView(R.layout.activity_profile);
-
-        dbHelper = new DatabaseHelper(this);
-        userId = getIntent().getLongExtra(Extras.USER_ID, -1);
+        viewModel = viewModel(ProfileViewModel.class);
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
@@ -64,37 +68,64 @@ public class ProfileActivity extends AppCompatActivity {
         textGoalHint = findViewById(R.id.textGoalHint);
         groupSex = findViewById(R.id.groupSex);
         groupTrainingGoal = findViewById(R.id.groupTrainingGoal);
-
-        loadProfile();
+        buttonSave = findViewById(R.id.buttonSaveProfile);
 
         editDateOfBirth.setOnClickListener(v -> openDatePicker());
         groupTrainingGoal.setOnCheckedChangeListener((group, checkedId) -> updateGoalHint());
-
-        MaterialButton buttonSave = findViewById(R.id.buttonSaveProfile);
+        // Disabled until the stored profile arrives, so an empty form can
+        // never overwrite saved data.
+        buttonSave.setEnabled(false);
         buttonSave.setOnClickListener(v -> saveProfile());
+
+        boolean firstCreate = savedInstanceState == null;
+        viewModel.getProfile().observe(this, loaded -> {
+            if (loaded == null) {
+                return;
+            }
+            boolean firstFill = profile == null;
+            profile = loaded;
+            // After a rotation the widgets restore their own state, so the
+            // form is filled from storage only on first creation.
+            if (firstFill && firstCreate) {
+                fillForm(loaded);
+            }
+            buttonSave.setEnabled(true);
+        });
+        viewModel.getSaved().observe(this, event -> {
+            if (event != null && event.getIfNotHandled() != null) {
+                Toast.makeText(this, R.string.toast_profile_saved, Toast.LENGTH_SHORT).show();
+                finish();
+            }
+        });
+        viewModel.getFailure().observe(this, event -> {
+            Integer res = event == null ? null : event.getIfNotHandled();
+            if (res != null) {
+                Toast.makeText(this, res, Toast.LENGTH_LONG).show();
+            }
+        });
+
+        viewModel.load();
     }
 
-    /** Fills the form from the stored profile so it reads as an edit, not a blank form. */
-    private void loadProfile() {
-        profile = dbHelper.getProfile(userId);
+    /** Fills the form from the stored profile so it reads as an edit. */
+    private void fillForm(UserProfile p) {
+        editDisplayName.setText(p.getDisplayName());
 
-        editDisplayName.setText(profile.getDisplayName());
-
-        if (profile.getSex() == UserProfile.Sex.MALE) {
+        if (p.getSex() == UserProfile.Sex.MALE) {
             groupSex.check(R.id.radioMale);
-        } else if (profile.getSex() == UserProfile.Sex.FEMALE) {
+        } else if (p.getSex() == UserProfile.Sex.FEMALE) {
             groupSex.check(R.id.radioFemale);
         } else {
             groupSex.check(R.id.radioSexUnspecified);
         }
 
-        if (profile.hasBirthDate()) {
-            birthDate.set(profile.getBirthYear(), profile.getBirthMonth(), profile.getBirthDay());
+        if (p.hasBirthDate()) {
+            birthDate.set(p.getBirthYear(), p.getBirthMonth(), p.getBirthDay());
             birthDateSet = true;
             showBirthDate();
         }
 
-        switch (profile.getGoal()) {
+        switch (p.getGoal()) {
             case BUILD_MUSCLE:
                 groupTrainingGoal.check(R.id.radioBuildMuscle);
                 break;
@@ -114,7 +145,11 @@ public class ProfileActivity extends AppCompatActivity {
         updateGoalHint();
     }
 
+    /** Copies the form into the loaded profile (keeping height) and saves it. */
     private void saveProfile() {
+        if (profile == null) {
+            return;
+        }
         profile.setDisplayName(editDisplayName.getText() == null
                 ? "" : editDisplayName.getText().toString());
 
@@ -133,12 +168,8 @@ public class ProfileActivity extends AppCompatActivity {
                     birthDate.get(Calendar.MONTH),
                     birthDate.get(Calendar.DAY_OF_MONTH));
         }
-
         profile.setGoal(selectedGoal());
-
-        dbHelper.saveProfile(userId, profile);
-        Toast.makeText(this, R.string.toast_profile_saved, Toast.LENGTH_SHORT).show();
-        finish();
+        viewModel.save(profile);
     }
 
     private UserProfile.TrainingGoal selectedGoal() {
@@ -188,8 +219,7 @@ public class ProfileActivity extends AppCompatActivity {
                 start.get(Calendar.YEAR),
                 start.get(Calendar.MONTH),
                 start.get(Calendar.DAY_OF_MONTH));
-
-        // A birth date in the future is not a real value
+        // A birth date in the future is not a real value.
         dialog.getDatePicker().setMaxDate(System.currentTimeMillis());
         dialog.show();
     }
@@ -202,8 +232,7 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     private void showBirthDate() {
-        SimpleDateFormat format = new SimpleDateFormat("MMM d, yyyy", Locale.US);
-        editDateOfBirth.setText(format.format(birthDate.getTime()));
+        editDateOfBirth.setText(DateFormats.format(birthDate.getTime()));
 
         UserProfile preview = new UserProfile();
         preview.setBirthDate(

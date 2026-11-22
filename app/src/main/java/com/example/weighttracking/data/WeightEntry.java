@@ -1,9 +1,19 @@
-package com.example.weighttracking;
+/*
+ * File:     WeightEntry.java
+ * Author:   Kyle Dauk
+ * Course:   CS 499 Computer Science Capstone, SNHU
+ * Date:     November 2026
+ * Version:  2.0 (Enhancement One: software design and engineering).
+ *           Version 1.0 written for CS 360, Mobile Architecture and
+ *           Programming (August 2026).
+ * Purpose:  Immutable model for one weight reading.
+ */
+package com.example.weighttracking.data;
 
 /**
  * A single weight reading.
  *
- * Produced by {@link DatabaseHelper#getAllWeights} reading from the weights
+ * Produced by {@link com.example.weighttracking.data.DatabaseHelper#getAllWeights} reading from the weights
  * table; the change field is recalculated on every read rather than stored,
  * so it never goes stale after an add or delete.
  */

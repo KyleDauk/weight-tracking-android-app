@@ -1,4 +1,15 @@
-package com.example.weighttracking;
+/*
+ * File:     UserProfile.java
+ * Author:   Kyle Dauk
+ * Course:   CS 499 Computer Science Capstone, SNHU
+ * Date:     November 2026
+ * Version:  2.0 (Enhancement One: software design and engineering).
+ *           Version 1.0 written for CS 360, Mobile Architecture and
+ *           Programming (August 2026).
+ * Purpose:  Model for the user's profile: name, sex, birth date, training
+ *           goal, and height.
+ */
+package com.example.weighttracking.data;
 
 import java.util.Calendar;
 
@@ -12,11 +23,12 @@ import java.util.Calendar;
  *
  * Backed by the profile table:
  * (id, user_id, display_name, sex, birth_year, birth_month, birth_day,
- * training_goal, height_inches, phone_number). Height lives here because
- * BMI is a property of the profile rather than of any single measurement,
- * and the phone number lives here because it is where SMS goal
- * notifications are sent; DatabaseHelper reads and writes both through
- * this class.
+ * training_goal, height_inches). Height lives here because BMI is a
+ * property of the profile rather than of any single measurement.
+ *
+ * Version 2.0 removed the phone number field. It existed only so the app
+ * could text the user, and SMS was replaced with a local notification that
+ * needs no personal contact data (data minimization).
  */
 public class UserProfile {
 
@@ -48,10 +60,6 @@ public class UserProfile {
     /** Used for BMI. Defaults to a plausible adult height so a first-time
      *  user without a saved profile still gets a BMI estimate. */
     private double heightInches = 70.0;
-
-    /** Where the goal-reached SMS is sent. Empty until the user fills in
-     *  the Text Notifications screen. */
-    private String phoneNumber = "";
 
     public String getDisplayName() {
         return displayName;
@@ -124,13 +132,5 @@ public class UserProfile {
 
     public void setHeightInches(double heightInches) {
         this.heightInches = heightInches;
-    }
-
-    public String getPhoneNumber() {
-        return phoneNumber;
-    }
-
-    public void setPhoneNumber(String phoneNumber) {
-        this.phoneNumber = phoneNumber == null ? "" : phoneNumber.trim();
     }
 }

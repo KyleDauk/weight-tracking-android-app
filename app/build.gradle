@@ -1,3 +1,23 @@
+/*
+ * File:     app/build.gradle
+ * Author:   Kyle Dauk
+ * Course:   CS 499 Computer Science Capstone, SNHU
+ * Date:     November 2026
+ * Version:  2.0 (Enhancement One: software design and engineering)
+ * Purpose:  Build configuration for the Weight Tracking app module.
+ *
+ * Changes from version 1.0 (CS 360):
+ *   - minSdk raised from 24 to 26. PBKDF2WithHmacSHA256 is only provided by
+ *     the Android platform from API 26, and the alternative (hand-writing a
+ *     key derivation function) is the kind of custom cryptography secure
+ *     coding standards warn against. API 26 covers the large majority of
+ *     active devices, so the trade-off favors a vetted platform primitive.
+ *   - Java language level raised to 17 to match the current toolchain.
+ *   - Added the Jetpack Lifecycle libraries (ViewModel and LiveData) for the
+ *     MVVM architecture, Robolectric so UI flows can be tested on the JVM in
+ *     CI, and core-testing for synchronous LiveData in unit tests.
+ *   - Lint is configured to fail the build on errors so CI acts as a gate.
+ */
 plugins {
     id 'com.android.application'
 }
@@ -8,10 +28,10 @@ android {
 
     defaultConfig {
         applicationId "com.example.weighttracking"
-        minSdk 24
+        minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "2.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -24,8 +44,24 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    testOptions {
+        unitTests {
+            // Robolectric needs the merged resources to inflate real layouts.
+            includeAndroidResources = true
+        }
+    }
+
+    lint {
+        abortOnError true
+        checkDependencies false
+        // Dependency-version and target-SDK freshness checks depend on the
+        // date the build runs, not on the code; they are tracked as warnings
+        // so a new library release cannot break CI on an unchanged commit.
+        warning 'GradleDependency', 'OldTargetApi', 'AndroidGradlePluginVersion'
     }
 }
 
@@ -36,7 +72,18 @@ dependencies {
     implementation 'androidx.recyclerview:recyclerview:1.3.2'
     implementation 'com.google.android.material:material:1.11.0'
 
+    // MVVM: ViewModel survives configuration changes; LiveData delivers
+    // state to the Activity only while it is visible.
+    implementation 'androidx.lifecycle:lifecycle-viewmodel:2.6.2'
+    implementation 'androidx.lifecycle:lifecycle-livedata:2.6.2'
+
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'androidx.arch.core:core-testing:2.2.0'
+    testImplementation 'org.robolectric:robolectric:4.13'
+    testImplementation 'androidx.test:core:1.5.0'
+    testImplementation 'androidx.test.ext:junit:1.1.5'
+    testImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
 }

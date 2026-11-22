@@ -1,31 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Weight Tracking manifest, version 2.0.
+    Author: Kyle Dauk. CS 499 Computer Science Capstone, November 2026.
+    Version 1.0 written for CS 360 (August 2026).
+
+    Security changes in version 2.0 (Enhancement One):
+      - Removed SEND_SMS and the telephony feature. Goal alerts are now local
+        notifications, so the app no longer holds a restricted permission it
+        does not need (least privilege).
+      - Added POST_NOTIFICATIONS, required on Android 13+ for any notification.
+      - allowBackup="false", plus explicit backup and data extraction rules
+        that exclude every app file. On Android 12+ allowBackup="false" does
+        not stop device-to-device transfer, so the dataExtractionRules file is
+        what keeps the health database from being copied to another device.
+-->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!--
-        SMS Notifications criterion, manifest half:
-        1. State the need to use the telephony feature.
-        2. State the permission requirement for SEND_SMS.
-
-        required="false" on the feature lets the app install on tablets and
-        other non-telephony hardware; the app checks for the feature at
-        runtime and hides notifications where it is absent, which is why the
-        rest of the app keeps working on those devices.
-    -->
-    <uses-feature
-        android:name="android.hardware.telephony"
-        android:required="false" />
-
-    <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.WeightTracking">
 
-        <!-- Entry point: login and account creation on one screen -->
+        <!-- Entry point: login and account creation on one screen. The only
+             exported component, as required for a launcher activity. -->
         <activity
             android:name=".LoginActivity"
             android:exported="true">
@@ -35,8 +39,8 @@
             </intent-filter>
         </activity>
 
-        <!-- Hub screen. parentActivityName gives every child screen a
-             consistent up-navigation target. -->
+        <!-- Every screen below extends SecureActivity and checks the session.
+             exported="false" means other apps cannot launch them directly. -->
         <activity
             android:name=".WeightGridActivity"
             android:exported="false"
@@ -67,9 +71,9 @@
             android:parentActivityName=".WeightGridActivity" />
 
         <activity
-            android:name=".SmsPermissionActivity"
+            android:name=".NotificationSettingsActivity"
             android:exported="false"
-            android:label="@string/sms_title"
+            android:label="@string/notifications_title"
             android:parentActivityName=".WeightGridActivity" />
 
     </application>
