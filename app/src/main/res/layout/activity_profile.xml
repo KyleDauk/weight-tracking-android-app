@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Profile.
+
+    Focus order follows how a person would describe themselves: name, then
+    sex, then date of birth, then what they are training for. Each group
+    carries a section header so the screen reads as four short questions
+    rather than one long form.
+
+    Sex is asked because waist-to-hip ratio thresholds differ; the helper text
+    says so, rather than leaving the user to wonder why it is needed.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_base"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/surface_card"
+        app:navigationIcon="?attr/homeAsUpIndicator"
+        app:title="@string/profile_title"
+        app:titleTextColor="@color/text_primary" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/space_lg">
+
+            <!-- Group 1: name -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/profile_section_name"
+                android:textAppearance="@style/TextAppearance.WeightTracking.SectionHeader" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.WeightTracking.TextField"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:hint="@string/hint_display_name">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/editDisplayName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="name"
+                    android:inputType="textPersonName"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/text_body" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Group 2: sex -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/profile_section_sex"
+                android:textAppearance="@style/TextAppearance.WeightTracking.SectionHeader" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:text="@string/profile_sex_why"
+                android:textColor="@color/text_secondary"
+                android:textSize="@dimen/text_label" />
+
+            <RadioGroup
+                android:id="@+id/groupSex"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:orientation="vertical">
+
+                <RadioButton
+                    android:id="@+id/radioMale"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/sex_male"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/text_body" />
+
+                <RadioButton
+                    android:id="@+id/radioFemale"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/sex_female"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/text_body" />
+
+                <RadioButton
+                    android:id="@+id/radioSexUnspecified"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/sex_unspecified"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/text_body" />
+            </RadioGroup>
+
+            <!-- Group 3: date of birth -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/profile_section_dob"
+                android:textAppearance="@style/TextAppearance.WeightTracking.SectionHeader" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.WeightTracking.TextField"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:hint="@string/hint_date_of_birth"
+                app:endIconContentDescription="@string/cd_calendar"
+                app:endIconDrawable="@drawable/ic_calendar"
+                app:endIconMode="custom">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/editDateOfBirth"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="none"
+                    android:focusable="false"
+                    android:inputType="none"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/text_body" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:id="@+id/textAge"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:text="@string/age_not_set"
+                android:textColor="@color/text_secondary"
+                android:textSize="@dimen/text_label"
+                tools:text="Age 38" />
+
+            <!-- Group 4: training goal -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/profile_section_goal"
+                android:textAppearance="@style/TextAppearance.WeightTracking.SectionHeader" />
+
+            <RadioGroup
+                android:id="@+id/groupTrainingGoal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:orientation="vertical">
+
+                <RadioButton
+                    android:id="@+id/radioLoseWeight"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/goal_lose_weight"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/text_body" />
+
+                <RadioButton
+                    android:id="@+id/radioBuildMuscle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/goal_build_muscle"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/text_body" />
+
+                <RadioButton
+                    android:id="@+id/radioToneUp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/goal_tone_up"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/text_body" />
+
+                <RadioButton
+                    android:id="@+id/radioNewToTraining"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/goal_new_to_training"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/text_body" />
+
+                <RadioButton
+                    android:id="@+id/radioRecomposition"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/goal_recomposition"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/text_body" />
+            </RadioGroup>
+
+            <TextView
+                android:id="@+id/textGoalHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:text="@string/goal_hint_lose_weight"
+                android:textColor="@color/teal_primary"
+                android:textSize="@dimen/text_label"
+                tools:text="The scale is your main signal." />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonSaveProfile"
+                style="@style/Widget.WeightTracking.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:layout_marginBottom="@dimen/space_md"
+                android:text="@string/action_save_profile" />
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

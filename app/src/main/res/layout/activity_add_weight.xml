@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Add / Edit Weight. The common case is typing one number, so weight holds
+    first focus and the date defaults to today. Delete lives here too, which
+    is how the proposal satisfies add-and-remove without a separate screen.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_base"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/surface_card"
+        app:navigationIcon="?attr/homeAsUpIndicator"
+        app:title="@string/add_title"
+        app:titleTextColor="@color/text_primary" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/space_lg">
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/hint_weight"
+                app:suffixText="@string/unit_pounds"
+                style="@style/Widget.WeightTracking.TextField">
+
+                <com.google.android.material.textfield.TextInputEditText
+                android:textColor="@color/text_primary"
+                    android:id="@+id/editWeight"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="none"
+                    android:inputType="numberDecimal"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:textSize="@dimen/text_body" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:hint="@string/hint_date"
+                app:endIconContentDescription="@string/cd_calendar"
+                app:endIconDrawable="@drawable/ic_calendar"
+                app:endIconMode="custom"
+                app:helperText="@string/add_helper_date"
+                style="@style/Widget.WeightTracking.TextField">
+
+                <com.google.android.material.textfield.TextInputEditText
+                android:textColor="@color/text_primary"
+                    android:id="@+id/editDate"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="none"
+                    android:focusable="false"
+                    android:inputType="none"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:textSize="@dimen/text_body" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonSaveWeight"
+                style="@style/Widget.WeightTracking.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/action_save_weight" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonDeleteEntry"
+                style="@style/Widget.WeightTracking.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:text="@string/action_delete_entry"
+                android:textColor="@color/status_error"
+                app:strokeColor="@color/status_error" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

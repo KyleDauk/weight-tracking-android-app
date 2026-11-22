@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Measurements and BMI.
+
+    Three labeled groups, top to bottom: the calculated BMI result, the entry
+    fields, then the dated history. History is what serves the recomposition
+    user described in the Project One proposal, who tracks how measurements
+    shift across months rather than watching the scale.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_base"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/surface_card"
+        app:navigationIcon="?attr/homeAsUpIndicator"
+        app:title="@string/measurements_title"
+        app:titleTextColor="@color/text_primary" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/space_lg">
+
+            <!-- Group 1: the calculated result, placed first because it is the
+                 value the user came here to read -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="@color/surface_card"
+                app:cardCornerRadius="@dimen/card_radius"
+                app:cardElevation="@dimen/card_elevation">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_md">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/bmi_label"
+                        android:textAppearance="@style/TextAppearance.WeightTracking.SectionHeader" />
+
+                    <TextView
+                        android:id="@+id/textBmiScore"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/bmi_placeholder"
+                        android:textColor="@color/teal_primary"
+                        android:textSize="@dimen/text_display"
+                        android:textStyle="bold"
+                        tools:text="27.0" />
+
+                    <!-- The category label is what makes the number meaningful -->
+                    <TextView
+                        android:id="@+id/textBmiCategory"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/bmi_category_placeholder"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="@dimen/text_label"
+                        tools:text="Overweight range" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+        app:cardBackgroundColor="@color/surface_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                app:cardCornerRadius="@dimen/card_radius"
+                app:cardElevation="@dimen/card_elevation">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_md">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/whr_label"
+                        android:textAppearance="@style/TextAppearance.WeightTracking.SectionHeader" />
+
+                    <TextView
+                        android:id="@+id/textWhrScore"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/bmi_placeholder"
+                        android:textColor="@color/teal_primary"
+                        android:textSize="@dimen/text_title"
+                        android:textStyle="bold"
+                        tools:text="0.91" />
+
+                    <TextView
+                        android:id="@+id/textWhrCategory"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/whr_needs_measurement"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="@dimen/text_label"
+                        tools:text="Elevated range for men" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Group 2: entry fields -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/measurements_section_body"
+                android:textAppearance="@style/TextAppearance.WeightTracking.SectionHeader" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.WeightTracking.TextField"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:hint="@string/hint_height"
+                app:helperText="@string/height_helper">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/editHeight"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="none"
+                    android:inputType="numberDecimal"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/text_body" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutWaist"
+                style="@style/Widget.WeightTracking.TextField"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:hint="@string/hint_waist">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/editWaist"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="none"
+                    android:inputType="numberDecimal"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/text_body" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/layoutHip"
+                style="@style/Widget.WeightTracking.TextField"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:hint="@string/hint_hip">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/editHip"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="none"
+                    android:inputType="numberDecimal"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/text_body" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.WeightTracking.TextField"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:hint="@string/hint_date"
+                app:endIconContentDescription="@string/cd_calendar"
+                app:endIconDrawable="@drawable/ic_calendar"
+                app:endIconMode="custom"
+                app:helperText="@string/add_helper_date">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/editMeasureDate"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="none"
+                    android:focusable="false"
+                    android:inputType="none"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/text_body" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonSaveMeasurements"
+                style="@style/Widget.WeightTracking.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/action_save_measurements" />
+
+            <!-- Group 3: dated history -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xl"
+                android:text="@string/measurements_section_history"
+                android:textAppearance="@style/TextAppearance.WeightTracking.SectionHeader" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:background="@drawable/bg_header_row"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/space_md"
+                android:paddingTop="@dimen/space_sm"
+                android:paddingEnd="@dimen/space_sm"
+                android:paddingBottom="@dimen/space_sm">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="3"
+                    android:text="@string/header_date"
+                    android:textAppearance="@style/TextAppearance.WeightTracking.SectionHeader" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="2"
+                    android:gravity="end"
+                    android:text="@string/header_waist"
+                    android:textAppearance="@style/TextAppearance.WeightTracking.SectionHeader" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="2"
+                    android:gravity="end"
+                    android:text="@string/header_hip"
+                    android:textAppearance="@style/TextAppearance.WeightTracking.SectionHeader" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="2"
+                    android:gravity="end"
+                    android:text="@string/header_change"
+                    android:textAppearance="@style/TextAppearance.WeightTracking.SectionHeader" />
+
+                <Space
+                    android:layout_width="@dimen/touch_target_min"
+                    android:layout_height="1dp" />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerMeasurements"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false"
+                tools:itemCount="3"
+                tools:listitem="@layout/item_measurement" />
+
+            <TextView
+                android:id="@+id/textMeasurementsEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:gravity="center"
+                android:text="@string/empty_measurements"
+                android:textColor="@color/text_secondary"
+                android:textSize="@dimen/text_label"
+                android:visibility="gone" />
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

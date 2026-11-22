@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        SMS Notifications criterion, manifest half:
+        1. State the need to use the telephony feature.
+        2. State the permission requirement for SEND_SMS.
+
+        required="false" on the feature lets the app install on tablets and
+        other non-telephony hardware; the app checks for the feature at
+        runtime and hides notifications where it is absent, which is why the
+        rest of the app keeps working on those devices.
+    -->
+    <uses-feature
+        android:name="android.hardware.telephony"
+        android:required="false" />
+
+    <uses-permission android:name="android.permission.SEND_SMS" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.WeightTracking">
+
+        <!-- Entry point: login and account creation on one screen -->
+        <activity
+            android:name=".LoginActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Hub screen. parentActivityName gives every child screen a
+             consistent up-navigation target. -->
+        <activity
+            android:name=".WeightGridActivity"
+            android:exported="false"
+            android:label="@string/grid_title" />
+
+        <activity
+            android:name=".AddWeightActivity"
+            android:exported="false"
+            android:label="@string/add_title"
+            android:parentActivityName=".WeightGridActivity" />
+
+        <activity
+            android:name=".GoalWeightActivity"
+            android:exported="false"
+            android:label="@string/goal_title"
+            android:parentActivityName=".WeightGridActivity" />
+
+        <activity
+            android:name=".MeasurementsActivity"
+            android:exported="false"
+            android:label="@string/measurements_title"
+            android:parentActivityName=".WeightGridActivity" />
+
+        <activity
+            android:name=".ProfileActivity"
+            android:exported="false"
+            android:label="@string/profile_title"
+            android:parentActivityName=".WeightGridActivity" />
+
+        <activity
+            android:name=".SmsPermissionActivity"
+            android:exported="false"
+            android:label="@string/sms_title"
+            android:parentActivityName=".WeightGridActivity" />
+
+    </application>
+
+</manifest>

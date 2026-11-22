@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">Weight Tracking</string>
+
+    <!-- Login / Create Account -->
+    <string name="login_title">Weight Tracking</string>
+    <string name="login_subtitle">Log your weight in seconds. See the trend at a glance.</string>
+    <string name="hint_username">Username</string>
+    <string name="hint_password">Password</string>
+    <string name="action_log_in">Log in</string>
+    <string name="action_create_account">Create account</string>
+    <string name="login_error_empty">Enter both a username and a password to continue.</string>
+    <string name="login_error_invalid">Username or password is incorrect.</string>
+    <string name="login_error_taken">That username is already taken. Try logging in instead.</string>
+    <string name="login_error_password_short">Password must be at least 8 characters.</string>
+    <string name="login_helper_password">At least 8 characters.</string>
+    <string name="cd_password_toggle">Show or hide password</string>
+
+    <!-- Weight grid -->
+    <string name="grid_title">My weight</string>
+    <string name="goal_card_label">GOAL</string>
+    <string name="goal_card_none">No goal set yet</string>
+    <string name="goal_card_set">Set a goal</string>
+    <string name="goal_remaining">%1$s lb to go</string>
+    <string name="goal_reached">Goal reached</string>
+    <string name="latest_label">LATEST</string>
+    <string name="header_date">Date</string>
+    <string name="header_weight">Weight</string>
+    <string name="header_change">Change</string>
+    <string name="unit_pounds">lb</string>
+    <string name="empty_grid_title">No entries yet</string>
+    <string name="empty_grid_body">Tap the plus button to log your first weight.</string>
+    <string name="cd_add_weight">Add a weight entry</string>
+    <string name="cd_delete_row">Delete this entry</string>
+    <string name="entry_deleted">Entry deleted</string>
+    <string name="placeholder_dash">—</string>
+
+    <!-- Toolbar menu -->
+    <string name="menu_goal_weight">Goal weight</string>
+    <string name="menu_measurements">Measurements and BMI</string>
+    <string name="header_waist">Waist</string>
+    <string name="header_hip">Hip</string>
+    <string name="menu_profile">Profile</string>
+    <string name="menu_notifications">Text notifications</string>
+
+    <!-- Add / Edit weight -->
+    <string name="add_title">Add weight</string>
+    <string name="edit_title">Edit weight</string>
+    <string name="hint_weight">Weight (lb)</string>
+    <string name="hint_date">Date</string>
+    <string name="action_pick_date">Choose date</string>
+    <string name="action_save_weight">Save weight</string>
+    <string name="action_delete_entry">Delete entry</string>
+    <string name="add_helper_date">Defaults to today.</string>
+    <string name="cd_calendar">Open the date picker</string>
+
+    <!-- Goal weight -->
+    <string name="goal_title">Goal weight</string>
+    <string name="goal_current_label">CURRENT GOAL</string>
+    <string name="hint_goal_weight">Goal weight (lb)</string>
+    <string name="action_save_goal">Save goal</string>
+    <string name="goal_helper">You get a text message when a saved weight reaches this number.</string>
+
+    <!-- Measurements / BMI -->
+    <string name="measurements_title">Measurements and BMI</string>
+    <string name="hint_waist">Waist (in)</string>
+    <string name="hint_hip">Hip (in)</string>
+    <string name="hint_height">Height (in)</string>
+    <string name="bmi_label">BODY MASS INDEX</string>
+    <string name="bmi_placeholder">—</string>
+    <string name="bmi_category_placeholder">Enter your height to calculate BMI</string>
+    <string name="action_save_measurements">Save measurements</string>
+    <string name="measurements_section_body">Body measurements</string>
+    <string name="measurements_section_bmi">Calculated result</string>
+
+    <!-- SMS permission -->
+    <string name="sms_title">Text notifications</string>
+    <string name="sms_heading">Get a text when you reach your goal</string>
+    <string name="sms_body">This app can send one text message to this device when a weight you save reaches your goal. To do that, Android needs your permission to send text messages.\n\nYou can use every other part of the app without granting this.</string>
+    <string name="action_allow_sms">Allow text messages</string>
+    <string name="action_skip_sms">Not now</string>
+    <string name="sms_status_granted">Text notifications are on. Add a phone number below to receive the message when you reach your goal.</string>
+    <string name="sms_status_denied">Text notifications are off. Weight tracking, goals, and measurements all still work.</string>
+    <string name="sms_status_unknown">Text notifications are not set up yet.</string>
+    <string name="sms_status_no_telephony">This device cannot send text messages, so notifications are unavailable.</string>
+    <string name="hint_phone_number">Phone number for alerts</string>
+    <string name="phone_helper">The goal-reached text is sent to this number.</string>
+    <string name="action_save_phone">Save number</string>
+    <string name="error_phone_required">Enter a phone number to receive alerts.</string>
+    <string name="toast_phone_saved">Phone number saved</string>
+    <string name="sms_goal_reached_message">Weight Tracking: you reached your goal weight. Nice work!</string>
+    <string name="cd_sms_icon">Text message</string>
+    <string name="action_back">Back</string>
+    <string name="cd_navigate_up">Navigate up</string>
+
+
+    <!-- Validation and confirmation messages -->
+    <string name="error_weight_required">Enter a weight to save.</string>
+    <string name="error_weight_invalid">Enter a number greater than zero.</string>
+    <string name="error_goal_required">Enter a goal weight to save.</string>
+    <string name="toast_weight_saved">Weight saved</string>
+    <string name="toast_goal_saved">Goal saved</string>
+    <string name="toast_goal_reached">Goal reached!</string>
+    <string name="toast_goal_reached_sms_sent">Goal reached! A text message was sent.</string>
+    <string name="bmi_needs_weight">Add a weight entry to calculate BMI</string>
+
+
+    <!-- Measurement history -->
+    <string name="measurements_section_history">Measurement history</string>
+    <string name="height_helper">Used to calculate BMI from your latest weight.</string>
+    <string name="empty_measurements">No measurements recorded yet.</string>
+    <string name="cd_delete_measurement">Delete this measurement</string>
+    <string name="error_measurement_required">Enter a value to save.</string>
+    <string name="toast_measurement_saved">Measurement saved</string>
+    <string name="toast_measurement_deleted">Measurement deleted</string>
+
+    <!-- BMI categories, CDC adult ranges -->
+    <string name="bmi_underweight">Underweight range</string>
+    <string name="bmi_healthy">Healthy weight range</string>
+    <string name="bmi_overweight">Overweight range</string>
+    <string name="bmi_obesity">Obesity range</string>
+
+
+    <!-- Profile -->
+    <string name="profile_title">Profile</string>
+    <string name="profile_section_name">WHAT SHOULD WE CALL YOU</string>
+    <string name="hint_display_name">Name</string>
+
+    <string name="profile_section_sex">SEX</string>
+    <string name="profile_sex_why">Waist-to-hip ratio is read against different thresholds for men and women, so this changes how that result is labeled. It does not affect BMI.</string>
+    <string name="sex_male">Male</string>
+    <string name="sex_female">Female</string>
+    <string name="sex_unspecified">Prefer not to say</string>
+
+    <string name="profile_section_dob">DATE OF BIRTH</string>
+    <string name="hint_date_of_birth">Date of birth</string>
+    <string name="age_not_set">No date of birth set</string>
+    <string name="age_years">Age %1$d</string>
+
+    <string name="profile_section_goal">WHAT ARE YOU TRAINING FOR</string>
+    <string name="goal_lose_weight">Lose weight</string>
+    <string name="goal_build_muscle">Build muscle</string>
+    <string name="goal_tone_up">Tone up</string>
+    <string name="goal_new_to_training">New to working out</string>
+    <string name="goal_recomposition">Body recomposition</string>
+
+    <string name="goal_hint_lose_weight">The scale is your main signal. Watch the weight trend.</string>
+    <string name="goal_hint_build_muscle">Expect the scale to rise. Measurements tell you more than weight here.</string>
+    <string name="goal_hint_tone_up">Watch measurements more than the scale. Shape changes before weight does.</string>
+    <string name="goal_hint_new_to_training">Log consistently for a few weeks before reading anything into the numbers.</string>
+    <string name="goal_hint_recomposition">A flat scale is not failure. Waist and hip are where your progress shows.</string>
+
+    <string name="action_save_profile">Save profile</string>
+    <string name="toast_profile_saved">Profile saved</string>
+
+    <!-- Waist-to-hip ratio -->
+    <string name="whr_label">WAIST-TO-HIP RATIO</string>
+    <string name="whr_needs_measurement">Save a measurement to calculate this</string>
+    <string name="whr_needs_sex">Set your sex in Profile to see the range for this ratio</string>
+    <string name="whr_low">Within the lower-risk range</string>
+    <string name="whr_elevated">Elevated range — worth raising with a doctor</string>
+
+</resources>

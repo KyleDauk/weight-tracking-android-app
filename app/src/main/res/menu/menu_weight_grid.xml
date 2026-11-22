@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Overflow navigation to the secondary screens. Keeping these in overflow
+    means they stay reachable without competing with the FAB, which owns the
+    primary action. Ordered by how often a user would need them.
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_goal_weight"
+        android:title="@string/menu_goal_weight"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_measurements"
+        android:title="@string/menu_measurements"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_profile"
+        android:title="@string/menu_profile"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_notifications"
+        android:title="@string/menu_notifications"
+        app:showAsAction="never" />
+
+</menu>

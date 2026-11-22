@@ -1,0 +1,14 @@
+Copyright (c) 2026 Kyle Dauk. All rights reserved.
+
+This repository is published so that employers, instructors, and other
+reviewers can read the code as part of my professional ePortfolio
+(https://kyledauk.github.io/).
+
+No license is granted to copy, modify, distribute, sublicense, or use this
+code or its documentation, in whole or in part, without my prior written
+permission. No part of this work may be submitted as coursework by anyone
+else.
+
+Third-party components used by the project (Android, AndroidX, Material
+Components, JUnit, Robolectric, Gradle, and other dependencies) remain under
+their own licenses.

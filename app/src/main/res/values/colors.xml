@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+        Dark palette. Every foreground/background pair below clears the WCAG
+        4.5:1 minimum for small text; the lowest is #9AA0A6 on surface at
+        6.26:1. Teal is lightened from a standard light-theme value because a
+        dark surface needs a lighter accent to stay legible.
+    -->
+
+    <!-- Surfaces, ascending elevation -->
+    <color name="bg_base">#121417</color>
+    <color name="surface_card">#1C1F24</color>
+    <color name="surface_raised">#262A30</color>
+    <color name="divider">#33383F</color>
+
+    <!-- Accent -->
+    <color name="teal_primary">#4DB6AC</color>
+    <color name="teal_deep">#00332E</color>
+    <color name="on_teal">#00201C</color>
+
+    <!-- Text -->
+    <color name="text_primary">#E8EAED</color>
+    <color name="text_secondary">#9AA0A6</color>
+    <color name="text_on_primary">#E8EAED</color>
+
+    <!-- Status. Never the only cue for a state. -->
+    <color name="status_error">#F2B8B5</color>
+    <color name="status_success">#81C995</color>
+    <color name="status_neutral">#9AA0A6</color>
+
+</resources>
