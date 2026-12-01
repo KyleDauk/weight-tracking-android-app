@@ -3,7 +3,8 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  2.0 (Enhancement One: software design and engineering)
+ * Version:  3.0 (Enhancement Two: algorithms and data structures).
+ *           Version 2.0 added this test class in Enhancement One.
  * Purpose:  Robolectric tests proving the version 1 to 2 database upgrade
  *           keeps user data, clears phone numbers, and lets legacy accounts
  *           log in and be upgraded; also checks per-user write scoping.
@@ -102,7 +103,7 @@ public class DatabaseMigrationTest {
         assertEquals(LEGACY_HASH, user.passwordHash);
         assertEquals(0, user.failedAttempts);
 
-        assertEquals(2, helper.getAllWeights(user.id).size());
+        assertEquals(2, helper.getWeightRows(user.id).size());
         assertEquals(180.0, helper.getGoal(user.id), 1e-9);
         assertEquals(UserProfile.Sex.MALE, helper.getProfile(user.id).getSex());
         assertEquals(DatabaseHelper.DATABASE_VERSION, helper.getReadableDatabase().getVersion());
@@ -157,7 +158,7 @@ public class DatabaseMigrationTest {
         assertEquals("Bob cannot edit Alice's row", 0,
                 helper.updateWeight(bob, aliceEntry, "Nov 1, 2026", 999));
         assertEquals("Bob cannot delete Alice's row", 0, helper.deleteWeight(bob, aliceEntry));
-        assertEquals(150.0, helper.getAllWeights(alice).get(0).getWeightValue(), 1e-9);
+        assertEquals(150.0, helper.getWeightRows(alice).get(0).getWeightValue(), 1e-9);
         assertEquals(1, helper.deleteWeight(alice, aliceEntry));
     }
 

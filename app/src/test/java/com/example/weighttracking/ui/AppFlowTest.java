@@ -3,10 +3,13 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  2.0 (Enhancement One: software design and engineering)
+ * Version:  3.0 (Enhancement Two: algorithms and data structures).
+ *           Version 2.0 added this test class in Enhancement One.
  * Purpose:  End-to-end UI tests run on the JVM with Robolectric and
  *           Espresso: login, account creation, session protection, logout,
- *           and saving a weight that triggers the goal notification.
+ *           saving a weight that triggers the goal notification, and
+ *           (version 3.0) the trend card, date ordering, and the
+ *           unusual-value confirmation dialog.
  */
 package com.example.weighttracking.ui;
 
@@ -232,5 +235,70 @@ public class AppFlowTest {
                         activity.findViewById(R.id.editWeight).getParent().getParent();
         assertEquals(context.getString(R.string.error_weight_range), layout.getError().toString());
         assertTrue(!activity.isFinishing());
+    }
+
+    /** Saves weights through the real repository and waits for each write. */
+    private void seed(long userId, String date, double value) {
+        final boolean[] done = {false};
+        AppContainer.get(context).repository().addWeight(userId, date, value, r -> done[0] = true);
+        waitUntil("seeded " + date, () -> done[0]);
+    }
+
+    @Test
+    public void mainScreenShowsDateOrderAndTrendCard() {
+        long userId = signInTestUser();
+        java.time.LocalDate today = java.time.LocalDate.now();
+        // Inserted out of order on purpose: the oldest date goes in last.
+        seed(userId, com.example.weighttracking.domain.DateFormats.format(today.minusDays(2)), 199.0);
+        seed(userId, com.example.weighttracking.domain.DateFormats.format(today), 198.0);
+        seed(userId, com.example.weighttracking.domain.DateFormats.format(today.minusDays(4)), 200.0);
+        final boolean[] goalSaved = {false};
+        AppContainer.get(context).repository().saveGoal(userId, 190.0, r -> goalSaved[0] = r.isSuccess());
+        waitUntil("goal saved", () -> goalSaved[0]);
+
+        ActivityController<WeightGridActivity> controller =
+                Robolectric.buildActivity(WeightGridActivity.class).setup();
+        WeightGridActivity activity = controller.get();
+        android.widget.TextView projection = activity.findViewById(R.id.textProjection);
+        waitUntil("trend card filled", () -> projection.getText().toString().startsWith("At this pace"));
+
+        android.widget.TextView average = activity.findViewById(R.id.textMovingAverage);
+        assertEquals("7-day average: 199.0 lb", average.getText().toString());
+        android.widget.TextView rate = activity.findViewById(R.id.textWeeklyRate);
+        assertEquals("30-day trend: -3.5 lb per week", rate.getText().toString());
+
+        androidx.recyclerview.widget.RecyclerView list = activity.findViewById(R.id.recyclerWeights);
+        waitUntil("rows bound", () -> list.getAdapter() != null && list.getAdapter().getItemCount() == 3);
+        list.measure(0, 0);
+        list.layout(0, 0, 1080, 2000);
+        android.widget.TextView firstRowWeight =
+                list.getChildAt(0).findViewById(R.id.textRowWeight);
+        assertEquals("Newest date first", "198.0", firstRowWeight.getText().toString());
+
+        // 7-day range still shows all three (they are within 5 days).
+        activity.findViewById(R.id.buttonRange7).performClick();
+        waitUntil("range applied", () -> list.getAdapter().getItemCount() == 3);
+    }
+
+    @Test
+    public void unusualWeightAsksForConfirmation() {
+        long userId = signInTestUser();
+        java.time.LocalDate today = java.time.LocalDate.now();
+        seed(userId, com.example.weighttracking.domain.DateFormats.format(today.minusDays(1)), 185.0);
+
+        ActivityController<AddWeightActivity> controller =
+                Robolectric.buildActivity(AddWeightActivity.class).setup();
+        AddWeightActivity activity = controller.get();
+        ((EditText) activity.findViewById(R.id.editWeight)).setText("158");
+        activity.findViewById(R.id.buttonSaveWeight).performClick();
+
+        waitUntil("dialog shown", () -> org.robolectric.shadows.ShadowDialog.getLatestDialog() != null
+                && org.robolectric.shadows.ShadowDialog.getLatestDialog().isShowing());
+        assertTrue("Nothing saved before confirming", !activity.isFinishing());
+
+        androidx.appcompat.app.AlertDialog dialog =
+                (androidx.appcompat.app.AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick();
+        waitUntil("saved after confirming", activity::isFinishing);
     }
 }

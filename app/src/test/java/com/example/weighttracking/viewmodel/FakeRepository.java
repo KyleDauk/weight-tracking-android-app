@@ -3,16 +3,28 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  2.0 (Enhancement One: software design and engineering)
+ * Version:  3.0 (Enhancement Two: algorithms and data structures).
+ *           Version 2.0 added this test double in Enhancement One.
  * Purpose:  In-memory, synchronous TrackerRepository for ViewModel tests.
+ *           Weight reads go through the real WeightHistory and
+ *           TrendAnalyzer, so ViewModel tests exercise the same ordering
+ *           and analytics as the app.
  */
 package com.example.weighttracking.viewmodel;
 
+import com.example.weighttracking.data.Dashboard;
 import com.example.weighttracking.data.MeasurementEntry;
 import com.example.weighttracking.data.TrackerRepository;
 import com.example.weighttracking.data.UserProfile;
 import com.example.weighttracking.data.WeightEntry;
 
+import com.example.weighttracking.domain.DateFormats;
+import com.example.weighttracking.domain.GoalSummary;
+import com.example.weighttracking.domain.analytics.OutlierDetector;
+import com.example.weighttracking.domain.analytics.TrendAnalyzer;
+import com.example.weighttracking.domain.analytics.WeightHistory;
+
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -39,14 +51,56 @@ public class FakeRepository implements TrackerRepository {
                 : Result.success(value));
     }
 
+    public int clearCacheCalls;
+
+    /** Rebuilds the real tree from the list; fine for test-sized data. */
+    private WeightHistory history() {
+        WeightHistory h = new WeightHistory();
+        for (WeightEntry w : weights) {
+            h.put(w.getId(), DateFormats.parseLocalDate(w.getEntryDate()), w.getWeightValue());
+        }
+        return h;
+    }
+
     @Override
     public void loadWeights(long userId, Callback<List<WeightEntry>> cb) {
-        answer(failReads, new ArrayList<>(weights), cb);
+        answer(failReads, history().rowsNewestFirst(null, null), cb);
+    }
+
+    @Override
+    public void loadDashboard(long userId, LocalDate today, int rangeDays,
+                              Callback<Dashboard> cb) {
+        if (failReads) {
+            answer(true, null, cb);
+            return;
+        }
+        WeightHistory h = history();
+        WeightHistory.Point latest = h.latest();
+        LocalDate from = rangeDays > 0 ? today.minusDays(rangeDays - 1L) : null;
+        answer(false, new Dashboard(h.rowsNewestFirst(from, null),
+                GoalSummary.of(latest == null ? null : latest.weight, goal),
+                TrendAnalyzer.analyze(h, today, rangeDays, goal), h.size()), cb);
+    }
+
+    @Override
+    public void checkEntry(long userId, long entryId, LocalDate date, double value,
+                           Callback<EntryCheck> cb) {
+        WeightHistory h = history();
+        EntryCheck result = h.hasEntryOn(date, entryId) ? EntryCheck.DUPLICATE_DATE
+                : OutlierDetector.isLikelyTypo(h, entryId, date, value)
+                ? EntryCheck.LIKELY_TYPO : EntryCheck.OK;
+        answer(failReads, result, cb);
     }
 
     @Override
     public void loadLatestWeight(long userId, Callback<Double> cb) {
-        answer(failReads, weights.isEmpty() ? null : weights.get(0).getWeightValue(), cb);
+        WeightHistory.Point latest = history().latest();
+        answer(failReads, latest == null ? null : latest.weight, cb);
+    }
+
+    @Override
+    public void clearCache() {
+        clearCacheCalls++;
     }
 
     @Override

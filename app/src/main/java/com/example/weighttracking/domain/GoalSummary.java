@@ -3,7 +3,8 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  2.0 (Enhancement One: software design and engineering)
+ * Version:  3.0 (Enhancement Two: algorithms and data structures).
+ *           Version 2.0 added this class in Enhancement One.
  * Purpose:  The goal card's content, computed from the weight list and the
  *           goal without any Android dependency.
  */
@@ -57,6 +58,27 @@ public final class GoalSummary {
         Double latest = (newestFirst == null || newestFirst.isEmpty())
                 ? null : newestFirst.get(0).getWeightValue();
 
+        if (goal == null) {
+            return new GoalSummary(latest, null, Status.NO_GOAL, 0);
+        }
+        if (latest == null) {
+            return new GoalSummary(null, goal, Status.NO_ENTRIES, 0);
+        }
+        if (isGoalReached(latest, goal)) {
+            return new GoalSummary(latest, goal, Status.REACHED, 0);
+        }
+        return new GoalSummary(latest, goal, Status.REMAINING, latest - goal);
+    }
+
+    /**
+     * Goal card from the latest weight directly. Used with WeightHistory,
+     * whose latest() is O(log n) and already chronological, so the screen
+     * no longer needs the full list just to read its first element.
+     *
+     * @param latest the latest weight by date, or null when none
+     * @param goal   the goal weight, or null when none is set
+     */
+    public static GoalSummary of(Double latest, Double goal) {
         if (goal == null) {
             return new GoalSummary(latest, null, Status.NO_GOAL, 0);
         }

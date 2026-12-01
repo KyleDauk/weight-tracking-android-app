@@ -3,7 +3,8 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  2.0 (Enhancement One: software design and engineering)
+ * Version:  3.0 (Enhancement Two: algorithms and data structures).
+ *           Version 2.0 added this class in Enhancement One.
  * Purpose:  Base class for every screen that requires a signed-in user.
  */
 package com.example.weighttracking;
@@ -116,6 +117,9 @@ public abstract class SecureActivity extends AppCompatActivity {
     }
 
     private void returnToLogin(boolean expired) {
+        // Drop the cached weight history so no health data stays in memory
+        // after logout or timeout.
+        AppContainer.get(this).repository().clearCache();
         Intent intent = new Intent(this, LoginActivity.class);
         // CLEAR_TASK removes every screen from the back stack, so pressing
         // Back on the login screen cannot reveal the previous user's data.

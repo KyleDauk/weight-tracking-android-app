@@ -3,8 +3,10 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  2.0 (Enhancement One: software design and engineering)
- * Purpose:  State and actions for the main weight list and goal card.
+ * Version:  3.0 (Enhancement Two: algorithms and data structures).
+ *           Version 2.0 added this class in Enhancement One.
+ * Purpose:  State and actions for the main screen: the date-ordered weight
+ *           grid, the selected date range, the goal card, and the trend card.
  */
 package com.example.weighttracking.viewmodel;
 
@@ -13,43 +15,55 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.example.weighttracking.R;
+import com.example.weighttracking.data.Dashboard;
 import com.example.weighttracking.data.TrackerRepository;
 import com.example.weighttracking.data.WeightEntry;
-import com.example.weighttracking.domain.GoalSummary;
-
-import java.util.Collections;
-import java.util.List;
+import com.example.weighttracking.domain.Clock;
+import com.example.weighttracking.domain.DateFormats;
 
 /**
- * Loads the weight history and goal for the signed-in user and handles row
- * deletes. WeightGridActivity only observes the LiveData values below and
- * forwards taps; it no longer touches the database.
+ * Loads the main screen in a single repository call and handles deletes.
  *
- * Because a ViewModel survives screen rotation, the loaded list is kept
- * across a rotation instead of being re-read from the database each time.
+ * Version 3.0 adds date ranges (7, 30, 90 days, or all). The range is
+ * answered by WeightHistory.between, a red-black tree range query costing
+ * O(log n + k) for k entries in the range, instead of filtering a full
+ * list in O(n). The selected range survives rotation because it lives
+ * here rather than in the Activity.
  */
 public class WeightGridViewModel extends ViewModel {
 
+    /** The ranges offered on screen, in days; 0 means all history. */
+    public static final int RANGE_7 = 7;
+    public static final int RANGE_30 = 30;
+    public static final int RANGE_90 = 90;
+    public static final int RANGE_ALL = 0;
+
     private final TrackerRepository repository;
     private final long userId;
+    private final Clock clock;
 
-    private final MutableLiveData<List<WeightEntry>> entries = new MutableLiveData<>();
-    private final MutableLiveData<GoalSummary> summary = new MutableLiveData<>();
+    private final MutableLiveData<Dashboard> dashboard = new MutableLiveData<>();
+    private final MutableLiveData<Integer> range = new MutableLiveData<>(RANGE_ALL);
     private final MutableLiveData<Event<Integer>> message = new MutableLiveData<>();
 
-    public WeightGridViewModel(TrackerRepository repository, long userId) {
+    /** Increases with every request so a slow, older result cannot
+     *  overwrite a newer one when the user switches ranges quickly. */
+    private int requestCounter;
+
+    public WeightGridViewModel(TrackerRepository repository, long userId, Clock clock) {
         this.repository = repository;
         this.userId = userId;
+        this.clock = clock;
     }
 
-    /** Weight entries, most recent first. */
-    public LiveData<List<WeightEntry>> getEntries() {
-        return entries;
+    /** Rows, goal card, and trend card for the selected range. */
+    public LiveData<Dashboard> getDashboard() {
+        return dashboard;
     }
 
-    /** The goal card's content. */
-    public LiveData<GoalSummary> getSummary() {
-        return summary;
+    /** The selected range in days (0 = all). */
+    public LiveData<Integer> getRange() {
+        return range;
     }
 
     /** One-time messages for a snackbar, as string resource ids. */
@@ -57,26 +71,35 @@ public class WeightGridViewModel extends ViewModel {
         return message;
     }
 
+    /** Changes the range and reloads; ignored if it is already selected. */
+    public void selectRange(int days) {
+        Integer current = range.getValue();
+        if (current != null && current == days) {
+            return;
+        }
+        range.setValue(days);
+        refresh();
+    }
+
     /**
-     * Reloads entries, then the goal. Called when the screen returns to the
-     * foreground so changes made on other screens appear.
+     * Reloads the screen. Called whenever the screen returns to the
+     * foreground. After the first load this is answered from the
+     * repository's in-memory tree without a database query.
      */
     public void refresh() {
-        repository.loadWeights(userId, weights -> {
-            if (!weights.isSuccess()) {
-                message.setValue(new Event<>(R.string.error_load_failed));
-                return;
-            }
-            List<WeightEntry> list = weights.getValue() == null
-                    ? Collections.emptyList() : weights.getValue();
-            entries.setValue(list);
-
-            repository.loadGoal(userId, goal -> {
-                // If only the goal fails to load, still show the weights.
-                Double goalValue = goal.isSuccess() ? goal.getValue() : null;
-                summary.setValue(GoalSummary.from(list, goalValue));
-            });
-        });
+        final int request = ++requestCounter;
+        Integer days = range.getValue();
+        repository.loadDashboard(userId, DateFormats.today(clock),
+                days == null ? RANGE_ALL : days, result -> {
+                    if (request != requestCounter) {
+                        return; // a newer request is on its way
+                    }
+                    if (result.isSuccess()) {
+                        dashboard.setValue(result.getValue());
+                    } else {
+                        message.setValue(new Event<>(R.string.error_load_failed));
+                    }
+                });
     }
 
     /** Deletes one entry, then reloads so the Change column is recalculated. */

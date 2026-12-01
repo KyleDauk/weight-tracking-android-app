@@ -175,4 +175,28 @@
     <string name="whr_low">Within the lower-risk range</string>
     <string name="whr_elevated">Elevated range — worth raising with a doctor</string>
 
+    <!-- Trend card, ranges, and pre-save checks (version 3.0, Enhancement Two) -->
+    <string name="trend_label">TREND</string>
+    <string name="range_7">7 days</string>
+    <string name="range_30">30 days</string>
+    <string name="range_90">90 days</string>
+    <string name="range_all">All</string>
+    <string name="trend_average">7-day average: %1$s lb</string>
+    <string name="trend_average_none">7-day average: no entries in this range</string>
+    <string name="trend_rate">30-day trend: %1$s lb per week</string>
+    <string name="trend_rate_none">30-day trend: not enough data yet</string>
+    <string name="trend_projected">At this pace you reach your goal around %1$s.</string>
+    <string name="trend_no_goal">Set a goal to see a projected date.</string>
+    <string name="trend_goal_reached">Goal reached. Keep it up!</string>
+    <string name="trend_flat">Your weight is holding steady.</string>
+    <string name="trend_moving_away">Your trend is moving away from your goal.</string>
+    <string name="trend_beyond">At this pace your goal is more than two years away.</string>
+    <string name="trend_not_enough">Log weights on at least two days this month to see a trend.</string>
+    <string name="empty_range_title">Nothing in this range</string>
+    <string name="empty_range_body">Choose a longer range or log a new weight.</string>
+    <string name="error_duplicate_date">You already logged a weight for this date. Edit that entry instead.</string>
+    <string name="confirm_unusual_title">Double-check this weight</string>
+    <string name="confirm_unusual_body">%1$s lb is far from your recent weights. Is it correct?</string>
+    <string name="confirm_unusual_save">Save anyway</string>
+    <string name="confirm_unusual_edit">Edit</string>
 </resources>

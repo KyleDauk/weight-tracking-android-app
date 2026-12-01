@@ -3,12 +3,14 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  2.0 (Enhancement One: software design and engineering)
+ * Version:  3.0 (Enhancement Two: algorithms and data structures).
+ *           Version 2.0 added this interface in Enhancement One.
  * Purpose:  The data operations ViewModels may request, with asynchronous
  *           results.
  */
 package com.example.weighttracking.data;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -65,9 +67,38 @@ public interface TrackerRepository {
 
     // ---------- weights and goal ----------
 
+    /** What the pre-save check found about a new or edited weight. */
+    enum EntryCheck {
+        /** Nothing unusual; save it. */
+        OK,
+        /** Another entry already exists on this date. */
+        DUPLICATE_DATE,
+        /** Far from recent history; ask the user to confirm before saving. */
+        LIKELY_TYPO
+    }
+
+    /** All entries, newest first by date, with the change column. */
     void loadWeights(long userId, Callback<List<WeightEntry>> callback);
 
-    /** Delivers null when nothing has been logged. */
+    /**
+     * Grid rows, goal card, and trend card for the main screen in one call.
+     *
+     * @param today     the current date
+     * @param rangeDays days to show, ending today; 0 for all history
+     */
+    void loadDashboard(long userId, LocalDate today, int rangeDays,
+                       Callback<Dashboard> callback);
+
+    /**
+     * Checks a weight before it is saved: one entry per date, and a
+     * confirmation for values that look like typing mistakes.
+     *
+     * @param entryId the row being edited, or -1 when adding
+     */
+    void checkEntry(long userId, long entryId, LocalDate date, double value,
+                    Callback<EntryCheck> callback);
+
+    /** The latest weight by date; delivers null when nothing has been logged. */
     void loadLatestWeight(long userId, Callback<Double> callback);
 
     void addWeight(long userId, String date, double value, Callback<Long> callback);
@@ -98,4 +129,10 @@ public interface TrackerRepository {
     void saveProfile(long userId, UserProfile profile, Callback<Void> callback);
 
     void saveHeight(long userId, double heightInches, Callback<Void> callback);
+
+    /**
+     * Forgets any data held in memory. Called at logout and session timeout
+     * so one user's health data never stays cached after they leave.
+     */
+    void clearCache();
 }

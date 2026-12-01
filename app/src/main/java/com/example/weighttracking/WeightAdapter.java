@@ -3,10 +3,11 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  2.0 (Enhancement One: software design and engineering).
+ * Version:  3.0 (Enhancement Two: algorithms and data structures).
  *           Version 1.0 written for CS 360, Mobile Architecture and
  *           Programming (August 2026).
- * Purpose:  Binds weight entries into the rows of the main grid.
+ * Purpose:  Binds weight entries into the rows of the main grid, updating
+ *           only the rows that changed (ListAdapter with DiffUtil).
  */
 package com.example.weighttracking;
 
@@ -17,20 +18,34 @@ import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.weighttracking.data.WeightEntry;
 
-import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 /**
  * Binds weight entries into the grid rows defined by item_weight.xml.
  *
- * A RecyclerView is used rather than a plain list so that a user with a year
- * of daily entries scrolls smoothly instead of inflating hundreds of views.
+ * <h2>Version 3.0: incremental updates with DiffUtil</h2>
+ * Version 2.0 replaced the whole list and called notifyDataSetChanged(),
+ * which tells RecyclerView that every row may have changed, so every
+ * visible row is re-bound and redrawn after any edit, even when one row
+ * changed. This adapter extends {@link ListAdapter}. When a new list
+ * arrives, DiffUtil compares it with the old one on a background thread
+ * using Eugene Myers' difference algorithm, which runs in O(N + D^2) time,
+ * where N is the total number of rows and D is the number of differences.
+ * For the usual case of one added or deleted entry, D is small, so the
+ * comparison is close to linear and only the affected rows (plus any rows
+ * whose Change value moved) are re-bound and animated.
+ *
+ * Two questions drive the comparison (see {@link #DIFF}):
+ * same item? (row id) and same contents? (date, weight, change).
  */
-public class WeightAdapter extends RecyclerView.Adapter<WeightAdapter.WeightViewHolder> {
+public class WeightAdapter extends ListAdapter<WeightEntry, WeightAdapter.WeightViewHolder> {
 
     /** Lets the host activity react to a row's delete button. */
     public interface OnDeleteClickListener {
@@ -43,13 +58,32 @@ public class WeightAdapter extends RecyclerView.Adapter<WeightAdapter.WeightView
         void onRowClick(WeightEntry entry);
     }
 
-    private final List<WeightEntry> entries;
+    /**
+     * Identity by database id; contents by every value the row displays.
+     * Both checks are O(1), so the diff's cost is set by the algorithm,
+     * not by the comparisons.
+     */
+    static final DiffUtil.ItemCallback<WeightEntry> DIFF =
+            new DiffUtil.ItemCallback<WeightEntry>() {
+                @Override
+                public boolean areItemsTheSame(@NonNull WeightEntry a, @NonNull WeightEntry b) {
+                    return a.getId() == b.getId();
+                }
+
+                @Override
+                public boolean areContentsTheSame(@NonNull WeightEntry a, @NonNull WeightEntry b) {
+                    return a.getWeightValue() == b.getWeightValue()
+                            && Objects.equals(a.getEntryDate(), b.getEntryDate())
+                            && Objects.equals(a.getChangeFromPrevious(), b.getChangeFromPrevious());
+                }
+            };
+
     private final OnDeleteClickListener deleteListener;
     private final OnRowClickListener rowClickListener;
 
-    public WeightAdapter(List<WeightEntry> entries, OnDeleteClickListener deleteListener,
+    public WeightAdapter(OnDeleteClickListener deleteListener,
                          OnRowClickListener rowClickListener) {
-        this.entries = entries;
+        super(DIFF);
         this.deleteListener = deleteListener;
         this.rowClickListener = rowClickListener;
     }
@@ -64,7 +98,7 @@ public class WeightAdapter extends RecyclerView.Adapter<WeightAdapter.WeightView
 
     @Override
     public void onBindViewHolder(@NonNull WeightViewHolder holder, int position) {
-        WeightEntry entry = entries.get(position);
+        WeightEntry entry = getItem(position);
 
         holder.date.setText(entry.getEntryDate());
         holder.weight.setText(String.format(Locale.US, "%.1f", entry.getWeightValue()));
@@ -77,26 +111,20 @@ public class WeightAdapter extends RecyclerView.Adapter<WeightAdapter.WeightView
             holder.change.setText(String.format(Locale.US, "%+.1f", change));
         }
 
+        // Listeners read the row's current item at click time, because a
+        // diff can move a ViewHolder to a new position without re-binding it.
         holder.delete.setOnClickListener(v -> {
-            if (deleteListener != null) {
-                deleteListener.onDeleteClick(entry, holder.getBindingAdapterPosition());
+            int pos = holder.getBindingAdapterPosition();
+            if (deleteListener != null && pos != RecyclerView.NO_POSITION) {
+                deleteListener.onDeleteClick(getItem(pos), pos);
             }
         });
-
-        // Tapping the row (anywhere but the delete button) opens it for
-        // editing. A plain tap is used rather than a long press so the
-        // affordance is discoverable without relying on a gesture that
-        // TalkBack users would have to learn separately.
         holder.itemView.setOnClickListener(v -> {
-            if (rowClickListener != null) {
-                rowClickListener.onRowClick(entry);
+            int pos = holder.getBindingAdapterPosition();
+            if (rowClickListener != null && pos != RecyclerView.NO_POSITION) {
+                rowClickListener.onRowClick(getItem(pos));
             }
         });
-    }
-
-    @Override
-    public int getItemCount() {
-        return entries.size();
     }
 
     static class WeightViewHolder extends RecyclerView.ViewHolder {

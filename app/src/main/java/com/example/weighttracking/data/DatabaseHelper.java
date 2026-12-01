@@ -3,9 +3,9 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  2.0 (Enhancement One: software design and engineering).
- *           Version 1.0 written for CS 360, Mobile Architecture and
- *           Programming (August 2026).
+ * Version:  3.0 (Enhancement Two: algorithms and data structures).
+ *           Version 2.0 (Enhancement One) and version 1.0 (CS 360, Mobile
+ *           Architecture and Programming, August 2026).
  * Purpose:  SQLite schema, versioned upgrade, and the low-level reads and
  *           writes behind the Repository and AuthService.
  */
@@ -309,43 +309,24 @@ public class DatabaseHelper extends SQLiteOpenHelper implements UserStore {
     }
 
     /**
-     * Most recently inserted first, with each row's change recalculated
-     * against the row below it. (Ordering by date instead of insertion is
-     * part of Enhancement Two.)
+     * Every weight row for one user, unordered and without a change value.
+     *
+     * Version 2.0 sorted here with ORDER BY _id (insertion order) and
+     * computed the change column in SQL-adjacent code. Ordering is now the
+     * job of WeightHistory, which orders by date in a red-black tree and
+     * keeps that order as entries are added, so this method only performs
+     * one O(n) read when the repository first builds its cache.
      */
-    public List<WeightEntry> getAllWeights(long userId) {
+    public List<WeightEntry> getWeightRows(long userId) {
         List<WeightEntry> rows = new ArrayList<>();
         try (Cursor c = getReadableDatabase().query(TABLE_WEIGHTS,
                 new String[]{COL_WEIGHT_ID, COL_WEIGHT_DATE, COL_WEIGHT_VALUE},
-                COL_WEIGHT_USER_ID + " = ?", args(userId),
-                null, null, COL_WEIGHT_ID + " DESC")) {
+                COL_WEIGHT_USER_ID + " = ?", args(userId), null, null, null)) {
             while (c.moveToNext()) {
                 rows.add(new WeightEntry(c.getLong(0), c.getString(1), c.getDouble(2), null));
             }
         }
-
-        // One pass builds the final list, instead of building it and then
-        // replacing each element as version 1.0 did.
-        List<WeightEntry> result = new ArrayList<>(rows.size());
-        for (int i = 0; i < rows.size(); i++) {
-            WeightEntry current = rows.get(i);
-            Double change = (i + 1 < rows.size())
-                    ? current.getWeightValue() - rows.get(i + 1).getWeightValue()
-                    : null;
-            result.add(new WeightEntry(current.getId(), current.getEntryDate(),
-                    current.getWeightValue(), change));
-        }
-        return result;
-    }
-
-    /** The most recent weight, or null when nothing has been logged yet. */
-    public Double getLatestWeight(long userId) {
-        try (Cursor c = getReadableDatabase().query(TABLE_WEIGHTS,
-                new String[]{COL_WEIGHT_VALUE},
-                COL_WEIGHT_USER_ID + " = ?", args(userId),
-                null, null, COL_WEIGHT_ID + " DESC", "1")) {
-            return c.moveToFirst() ? c.getDouble(0) : null;
-        }
+        return rows;
     }
 
     // ==================== goal ====================

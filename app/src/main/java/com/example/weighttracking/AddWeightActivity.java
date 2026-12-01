@@ -3,10 +3,11 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  2.0 (Enhancement One: software design and engineering).
- *           Version 1.0 written for CS 360, Mobile Architecture and
- *           Programming (August 2026).
+ * Version:  3.0 (Enhancement Two: algorithms and data structures).
+ *           Version 2.0 (Enhancement One) and version 1.0 (CS 360, Mobile
+ *           Architecture and Programming, August 2026).
  * Purpose:  Add, edit, or delete one weight entry (view layer only).
+ *           Version 3.0 adds the confirmation dialog for unusual values.
  */
 package com.example.weighttracking;
 
@@ -20,6 +21,7 @@ import com.example.weighttracking.notify.GoalNotifier;
 import com.example.weighttracking.viewmodel.AddWeightViewModel;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -109,6 +111,24 @@ public class AddWeightActivity extends SecureActivity {
                 // Stay on the screen so the user can retry without retyping.
                 Toast.makeText(this, res, Toast.LENGTH_LONG).show();
             }
+        });
+
+        // Version 3.0: a value far from recent history is confirmed, not
+        // silently saved. "Edit" leaves the field focused for correction.
+        viewModel.getConfirmUnusualValue().observe(this, event -> {
+            Double value = event == null ? null : event.getIfNotHandled();
+            if (value == null) {
+                return;
+            }
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.confirm_unusual_title)
+                    .setMessage(getString(R.string.confirm_unusual_body,
+                            String.format(Locale.US, "%.1f", value)))
+                    .setPositiveButton(R.string.confirm_unusual_save, (d, which) ->
+                            viewModel.save(entryId, text(editWeight), selectedDate, true))
+                    .setNegativeButton(R.string.confirm_unusual_edit, (d, which) ->
+                            editWeight.requestFocus())
+                    .show();
         });
 
         viewModel.getOutcome().observe(this, event -> {

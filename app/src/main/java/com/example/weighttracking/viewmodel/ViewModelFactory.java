@@ -3,7 +3,8 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  2.0 (Enhancement One: software design and engineering)
+ * Version:  3.0 (Enhancement Two: algorithms and data structures).
+ *           Version 2.0 added this class in Enhancement One.
  * Purpose:  Builds each ViewModel with its dependencies.
  */
 package com.example.weighttracking.viewmodel;
@@ -43,7 +44,7 @@ public final class ViewModelFactory implements ViewModelProvider.Factory {
             vm = new LoginViewModel(container.authService(), container.sessionManager(),
                     container.ioExecutor(), container.mainExecutor(), Clock.SYSTEM);
         } else if (modelClass == WeightGridViewModel.class) {
-            vm = new WeightGridViewModel(container.repository(), userId);
+            vm = new WeightGridViewModel(container.repository(), userId, Clock.SYSTEM);
         } else if (modelClass == AddWeightViewModel.class) {
             vm = new AddWeightViewModel(container.repository(), userId, Clock.SYSTEM);
         } else if (modelClass == GoalWeightViewModel.class) {
