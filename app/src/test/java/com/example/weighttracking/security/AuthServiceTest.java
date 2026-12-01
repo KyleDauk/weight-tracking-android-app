@@ -3,7 +3,8 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  2.0 (Enhancement One: software design and engineering)
+ * Version:  4.0 (Enhancement Three: databases).
+ *           Version 2.0 added this test class in Enhancement One.
  * Purpose:  Unit tests for registration, login, lockout, and legacy hash
  *           upgrade.
  */
@@ -183,5 +184,27 @@ public class AuthServiceTest {
             huge.append("a1");
         }
         assertEquals(Status.INVALID_CREDENTIALS, auth.logIn("JohnDoe", huge.toString()).status);
+    }
+
+    // ---------- password confirmation (version 4.0) ----------
+
+    @Test
+    public void confirmPasswordAcceptsOnlyTheSignedInUsersPassword() {
+        long id = auth.register("JohnDoe", "Password1").userId;
+        assertEquals(Status.SUCCESS, auth.confirmPassword(id, "Password1").status);
+        assertEquals(Status.INVALID_CREDENTIALS, auth.confirmPassword(id, "Password2").status);
+        assertEquals(Status.EMPTY_FIELDS, auth.confirmPassword(id, "").status);
+        assertEquals(Status.INVALID_CREDENTIALS, auth.confirmPassword(999, "Password1").status);
+    }
+
+    @Test
+    public void confirmPasswordFailuresCountTowardTheLockout() {
+        long id = auth.register("JohnDoe", "Password1").userId;
+        for (int i = 0; i < AuthService.MAX_FAILED_ATTEMPTS; i++) {
+            auth.confirmPassword(id, "Wrong1234");
+        }
+        assertEquals("Guessing on the delete screen locks the account too",
+                Status.LOCKED_OUT, auth.confirmPassword(id, "Password1").status);
+        assertEquals(Status.LOCKED_OUT, auth.logIn("JohnDoe", "Password1").status);
     }
 }

@@ -3,9 +3,9 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  2.0 (Enhancement One: software design and engineering).
- *           Version 1.0 written for CS 360, Mobile Architecture and
- *           Programming (August 2026).
+ * Version:  4.0 (Enhancement Three: databases).
+ *           Earlier: 2.0 (Enhancement One) and 1.0 (CS 360, Mobile
+ *           Architecture and Programming, August 2026).
  * Purpose:  Model for the user's profile: name, sex, birth date, training
  *           goal, and height.
  */
@@ -48,6 +48,9 @@ public class UserProfile {
         RECOMPOSITION
     }
 
+    /** Height used for BMI until the user enters their own. */
+    public static final double DEFAULT_HEIGHT_INCHES = 70.0;
+
     private String displayName = "";
     private Sex sex = Sex.UNSPECIFIED;
     private TrainingGoal goal = TrainingGoal.LOSE_WEIGHT;
@@ -59,7 +62,7 @@ public class UserProfile {
 
     /** Used for BMI. Defaults to a plausible adult height so a first-time
      *  user without a saved profile still gets a BMI estimate. */
-    private double heightInches = 70.0;
+    private double heightInches = DEFAULT_HEIGHT_INCHES;
 
     public String getDisplayName() {
         return displayName;

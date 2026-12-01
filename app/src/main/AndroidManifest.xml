@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Weight Tracking manifest, version 2.0.
+    Weight Tracking manifest, version 4.0.
     Author: Kyle Dauk. CS 499 Computer Science Capstone, November 2026.
     Version 1.0 written for CS 360 (August 2026).
 
@@ -13,6 +13,10 @@
         that exclude every app file. On Android 12+ allowBackup="false" does
         not stop device-to-device transfer, so the dataExtractionRules file is
         what keeps the health database from being copied to another device.
+
+    Version 4.0 (Enhancement Three): adds the Progress Report and Your data
+    screens. Import and export use the system file pickers, so no storage
+    permission is requested.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
@@ -68,6 +72,20 @@
             android:name=".ProfileActivity"
             android:exported="false"
             android:label="@string/profile_title"
+            android:parentActivityName=".WeightGridActivity" />
+
+        <!-- Version 4.0 (Enhancement Three): SQL progress report and the
+             data export, import, and account deletion screen. -->
+        <activity
+            android:name=".ReportActivity"
+            android:exported="false"
+            android:label="@string/report_title"
+            android:parentActivityName=".WeightGridActivity" />
+
+        <activity
+            android:name=".DataActivity"
+            android:exported="false"
+            android:label="@string/data_title"
             android:parentActivityName=".WeightGridActivity" />
 
         <activity

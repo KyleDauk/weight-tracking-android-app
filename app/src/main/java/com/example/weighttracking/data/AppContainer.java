@@ -3,7 +3,8 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  2.0 (Enhancement One: software design and engineering)
+ * Version:  4.0 (Enhancement Three: databases).
+ *           Version 2.0 added this class in Enhancement One.
  * Purpose:  Creates and holds the app's shared objects (manual dependency
  *           injection).
  */
@@ -15,6 +16,8 @@ import android.os.Looper;
 
 import androidx.annotation.VisibleForTesting;
 
+import com.example.weighttracking.data.db.AppDatabase;
+import com.example.weighttracking.data.db.DatabaseProvider;
 import com.example.weighttracking.domain.Clock;
 import com.example.weighttracking.security.AuthService;
 import com.example.weighttracking.security.PasswordHasher;
@@ -23,6 +26,7 @@ import com.example.weighttracking.security.SessionManager;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Supplier;
 
 /**
  * The one place that decides which concrete classes the app uses.
@@ -57,7 +61,9 @@ public final class AppContainer {
 
     /**
      * Discards the shared container, its database connection, and any
-     * session, so each Robolectric test starts from a clean app.
+     * session, so each Robolectric test starts from a clean app. Tests use
+     * an unencrypted database because SQLCipher's native library and the
+     * Android Keystore are not available on the JVM.
      */
     @VisibleForTesting
     public static synchronized void resetForTesting() {
@@ -65,7 +71,7 @@ public final class AppContainer {
             instance.io.shutdownNow();
             instance = null;
         }
-        DatabaseHelper.resetInstanceForTesting();
+        DatabaseProvider.useUnencryptedForTesting();
         SessionManager.getInstance().end();
     }
 
@@ -73,9 +79,12 @@ public final class AppContainer {
         Handler mainHandler = new Handler(Looper.getMainLooper());
         main = mainHandler::post;
 
-        DatabaseHelper db = DatabaseHelper.getInstance(appContext);
-        repository = new SqliteTrackerRepository(db, io, main);
-        authService = new AuthService(db, new PasswordHasher(), Clock.SYSTEM);
+        // Opened lazily on the io thread at the first query, so decrypting
+        // the database never delays the first frame.
+        Supplier<AppDatabase> database = () -> DatabaseProvider.get(appContext);
+        repository = new RoomTrackerRepository(database, io, main);
+        authService = new AuthService(new RoomUserStore(database), new PasswordHasher(),
+                Clock.SYSTEM);
     }
 
     public TrackerRepository repository() {

@@ -3,7 +3,8 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  2.0 (Enhancement One: software design and engineering)
+ * Version:  4.0 (Enhancement Three: databases).
+ *           Version 2.0 added this class in Enhancement One.
  * Purpose:  Account creation and login: validation, salted hashing, account
  *           lockout, and transparent upgrade of legacy password hashes.
  */
@@ -153,6 +154,21 @@ public final class AuthService {
         }
 
         return recordFailure(user, now);
+    }
+
+    /**
+     * Re-checks the signed-in user's password before a destructive action
+     * (version 4.0: account deletion). It applies exactly the logIn rules,
+     * including the failure count and lockout, so a phone left unlocked
+     * cannot be used to guess the password faster here than on the login
+     * screen.
+     */
+    public Result confirmPassword(long userId, String password) {
+        UserStore.UserRecord user = store.findById(userId);
+        if (user == null) {
+            return Result.failure(Status.INVALID_CREDENTIALS);
+        }
+        return logIn(user.username, password);
     }
 
     private boolean passwordMatches(UserStore.UserRecord user, String password) {

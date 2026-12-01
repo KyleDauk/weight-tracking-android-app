@@ -3,13 +3,18 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  3.0 (Enhancement Two: algorithms and data structures).
+ * Version:  4.0 (Enhancement Three: databases).
  *           Version 2.0 added this interface in Enhancement One.
  * Purpose:  The data operations ViewModels may request, with asynchronous
  *           results.
  */
 package com.example.weighttracking.data;
 
+import com.example.weighttracking.domain.csv.WeightCsv;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -19,8 +24,9 @@ import java.util.List;
  * ViewModels depend on this interface, not on SQLite. That has two benefits:
  *   1. Unit tests give each ViewModel an in-memory fake, so screen logic is
  *      tested without a device or database.
- *   2. Enhancement Three can replace the SQLite implementation with Room
- *      without changing any ViewModel or Activity.
+ *   2. Enhancement Three replaced the SQLite implementation with Room
+ *      (RoomTrackerRepository) without changing any existing ViewModel or
+ *      Activity, which is what this interface was designed for.
  *
  * Every call returns immediately and delivers its {@link Result} to the
  * callback later on the main thread. Every call takes the signed-in user's
@@ -129,6 +135,38 @@ public interface TrackerRepository {
     void saveProfile(long userId, UserProfile profile, Callback<Void> callback);
 
     void saveHeight(long userId, double heightInches, Callback<Void> callback);
+
+    // ---------- reports, export, import, account (version 4.0) ----------
+
+    /** Weekly or monthly averages, minimums, and maximums, computed in SQL. */
+    void loadReport(long userId, ProgressReport.Period period,
+                    Callback<ProgressReport> callback);
+
+    /** Where an export is written. Opened on the background thread. */
+    interface TextSink {
+        Writer open() throws IOException;
+    }
+
+    /** Where an import is read from. Opened on the background thread. */
+    interface TextSource {
+        Reader open() throws IOException;
+    }
+
+    /** Writes the weight history as CSV; delivers the number of rows. */
+    void exportCsv(long userId, TextSink sink, Callback<Integer> callback);
+
+    /**
+     * Validates a CSV file and inserts every accepted row in one
+     * transaction. Delivers what was accepted and what was rejected.
+     */
+    void importCsv(long userId, TextSource source, LocalDate today,
+                   Callback<WeightCsv.ParseResult> callback);
+
+    /**
+     * Deletes the account and every row that belongs to it. The caller
+     * confirms the password first.
+     */
+    void deleteAccount(long userId, Callback<Void> callback);
 
     /**
      * Forgets any data held in memory. Called at logout and session timeout

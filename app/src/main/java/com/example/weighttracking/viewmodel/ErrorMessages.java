@@ -3,7 +3,8 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  2.0 (Enhancement One: software design and engineering)
+ * Version:  4.0 (Enhancement Three: databases).
+ *           Version 2.0 added this class in Enhancement One.
  * Purpose:  Maps validation problems to the string resources shown to users.
  */
 package com.example.weighttracking.viewmodel;
@@ -12,6 +13,7 @@ import androidx.annotation.StringRes;
 
 import com.example.weighttracking.R;
 import com.example.weighttracking.domain.InputValidator.Problem;
+import com.example.weighttracking.domain.csv.WeightCsv;
 
 /**
  * Turns an {@link Problem} into user-facing text.
@@ -56,6 +58,46 @@ public final class ErrorMessages {
                 return R.string.login_error_password_mix;
             default:
                 return R.string.error_value_required;
+        }
+    }
+
+    /** Version 4.0: why a whole CSV file was refused. */
+    @StringRes
+    public static int forFileProblem(WeightCsv.FileProblem problem) {
+        switch (problem) {
+            case EMPTY:
+                return R.string.csv_file_empty;
+            case MISSING_HEADER:
+                return R.string.csv_file_no_header;
+            case TOO_LARGE:
+                return R.string.csv_file_too_large;
+            case TOO_MANY_ROWS:
+                return R.string.csv_file_too_many_rows;
+            case NONE:
+            default:
+                return R.string.data_import_failed;
+        }
+    }
+
+    /** Version 4.0: why one CSV row was skipped. */
+    @StringRes
+    public static int forRowProblem(WeightCsv.RowProblem problem) {
+        switch (problem) {
+            case WRONG_COLUMN_COUNT:
+                return R.string.csv_row_columns;
+            case BAD_DATE:
+                return R.string.csv_row_bad_date;
+            case FUTURE_DATE:
+                return R.string.csv_row_future_date;
+            case BAD_NUMBER:
+                return R.string.csv_row_bad_number;
+            case OUT_OF_RANGE:
+                return R.string.csv_row_out_of_range;
+            case DUPLICATE_IN_FILE:
+                return R.string.csv_row_duplicate;
+            case ALREADY_LOGGED:
+            default:
+                return R.string.csv_row_already_logged;
         }
     }
 }

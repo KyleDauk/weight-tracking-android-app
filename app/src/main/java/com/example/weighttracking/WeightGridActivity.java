@@ -3,9 +3,9 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  3.0 (Enhancement Two: algorithms and data structures).
- *           Version 2.0 (Enhancement One) and version 1.0 (CS 360, Mobile
- *           Architecture and Programming, August 2026).
+ * Version:  4.0 (Enhancement Three: databases).
+ *           Earlier: 3.0 (Enhancement Two), 2.0 (Enhancement One), and 1.0
+ *           (CS 360, Mobile Architecture and Programming, August 2026).
  * Purpose:  Main screen: date-ordered weight grid, goal card, and trend
  *           card with date ranges (view layer only).
  */
@@ -84,6 +84,12 @@ public class WeightGridActivity extends SecureActivity
                 return true;
             } else if (id == R.id.action_notifications) {
                 startActivity(new Intent(this, NotificationSettingsActivity.class));
+                return true;
+            } else if (id == R.id.action_report) {
+                startActivity(new Intent(this, ReportActivity.class));
+                return true;
+            } else if (id == R.id.action_data) {
+                startActivity(new Intent(this, DataActivity.class));
                 return true;
             } else if (id == R.id.action_log_out) {
                 logOut();
