@@ -3,7 +3,8 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  2.0 (Enhancement One: software design and engineering)
+ * Version:  4.0 (Enhancement Three: databases).
+ *           Version 2.0 added this interface in Enhancement One.
  * Purpose:  The storage operations AuthService needs, and the account record
  *           they return.
  */
@@ -14,13 +15,19 @@ package com.example.weighttracking.security;
  *
  * AuthService depends on this interface rather than on DatabaseHelper, so the
  * lockout and hash-upgrade rules can be unit tested against an in-memory
- * implementation with no Android framework involved. DatabaseHelper is the
- * production implementation.
+ * implementation with no Android framework involved. RoomUserStore is the
+ * production implementation (DatabaseHelper until version 3.0).
  */
 public interface UserStore {
 
     /** Returns the account with this exact username, or null if none exists. */
     UserRecord findByUsername(String username);
+
+    /**
+     * Returns the account with this id, or null. Version 4.0 uses it to
+     * confirm the signed-in user's password before deleting the account.
+     */
+    UserRecord findById(long userId);
 
     /**
      * Inserts a new account.

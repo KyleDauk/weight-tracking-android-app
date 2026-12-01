@@ -2,13 +2,17 @@
 # Author:   Kyle Dauk
 # Course:   CS 499 Computer Science Capstone, SNHU
 # Date:     November 2026
-# Version:  3.0 (Enhancement Two: algorithms and data structures).
-#           Version 2.0 added this workflow; 3.0 moves every action to a
-#           release that runs on Node.js 24.
+# Version:  4.0 (Enhancement Three: databases).
+#           Version 2.0 added this workflow in Enhancement One.
 # Purpose:  Continuous integration. On every push and pull request, GitHub
 #           builds the app, runs Android Lint, and runs every unit and
 #           Robolectric test. A red check blocks a broken change from being
 #           merged without anyone having to remember to test it.
+#
+#           Version 4.0: every action moved to a release that runs on
+#           Node.js 24, after GitHub flagged the Node.js 20 versions as
+#           deprecated on the version 2.0 run. The SQLCipher encryption tests
+#           need a device, so they are in androidTest and run separately.
 
 name: Android CI
 
@@ -51,3 +55,5 @@ jobs:
           path: |
             app/build/reports/tests/
             app/build/reports/lint-results-debug.html
+            app/build/reports/query-plan/
+            app/build/reports/benchmark/

@@ -3,9 +3,10 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  3.0 (Enhancement Two: algorithms and data structures)
+ * Version:  4.0 (Enhancement Three: databases).
+ *           Version 3.0 added this test class in Enhancement Two.
  * Purpose:  Robolectric tests proving the repository's in-memory
- *           WeightHistory always agrees with SQLite after adds, edits,
+ *           WeightHistory always agrees with the database after adds, edits,
  *           deletes, back-dated entries, and cache clears.
  */
 package com.example.weighttracking.data;
@@ -18,7 +19,9 @@ import android.content.Context;
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import com.example.weighttracking.security.PasswordHasher;
+import com.example.weighttracking.data.db.AppDatabase;
+import com.example.weighttracking.data.db.UserEntity;
+import com.example.weighttracking.data.db.WeightEntity;
 
 import org.junit.After;
 import org.junit.Before;
@@ -34,10 +37,10 @@ import java.util.concurrent.Executor;
 @Config(sdk = 34)
 public class RepositoryCacheTest {
 
-    private static final String DB_NAME = "weight_tracking.db";
+    private static final String DB_NAME = "repository_cache_test.db";
 
     private Context context;
-    private DatabaseHelper db;
+    private AppDatabase db;
     private long user;
 
     /** Runs "background" work inline so each call completes before the next line. */
@@ -46,15 +49,17 @@ public class RepositoryCacheTest {
     @Before
     public void setUp() {
         context = ApplicationProvider.getApplicationContext();
-        DatabaseHelper.resetInstanceForTesting();
         context.deleteDatabase(DB_NAME);
-        db = DatabaseHelper.getInstance(context);
-        user = db.insertUser("JohnDoe", "h", "s", PasswordHasher.VERSION_PBKDF2);
+        db = AppDatabase.build(context, DB_NAME, null, true);
+        UserEntity u = new UserEntity();
+        u.username = "JohnDoe";
+        u.passwordHash = "h";
+        user = db.userDao().insert(u);
     }
 
     @After
     public void tearDown() {
-        DatabaseHelper.resetInstanceForTesting();
+        db.close();
         context.deleteDatabase(DB_NAME);
     }
 
@@ -73,7 +78,7 @@ public class RepositoryCacheTest {
 
     /** What a brand-new repository (no cache) reads straight from SQLite. */
     private List<WeightEntry> freshFromDatabase() {
-        TrackerRepository fresh = new SqliteTrackerRepository(db, inline, inline);
+        TrackerRepository fresh = new RoomTrackerRepository(() -> db, inline, inline);
         return RepositoryCacheTest.<List<WeightEntry>>await(cb -> fresh.loadWeights(user, cb));
     }
 
@@ -88,7 +93,7 @@ public class RepositoryCacheTest {
 
     @Test
     public void cacheMatchesDatabaseThroughEveryKindOfWrite() {
-        TrackerRepository repo = new SqliteTrackerRepository(db, inline, inline);
+        TrackerRepository repo = new RoomTrackerRepository(() -> db, inline, inline);
 
         long a = RepositoryCacheTest.<Long>await(cb -> repo.addWeight(user, "Nov 10, 2026", 202.0, cb));
         RepositoryCacheTest.<Long>await(cb -> repo.addWeight(user, "Nov 1, 2026", 207.0, cb));     // back-dated
@@ -107,7 +112,7 @@ public class RepositoryCacheTest {
 
     @Test
     public void dashboardAndChecksUseTheTree() {
-        TrackerRepository repo = new SqliteTrackerRepository(db, inline, inline);
+        TrackerRepository repo = new RoomTrackerRepository(() -> db, inline, inline);
         RepositoryCacheTest.<Long>await(cb -> repo.addWeight(user, "Nov 1, 2026", 200.0, cb));
         RepositoryCacheTest.<Long>await(cb -> repo.addWeight(user, "Nov 3, 2026", 199.0, cb));
         RepositoryCacheTest.<Void>await(cb -> repo.saveGoal(user, 190.0, cb));
@@ -126,13 +131,13 @@ public class RepositoryCacheTest {
 
     @Test
     public void clearCacheRebuildsFromDatabaseOnNextRead() {
-        TrackerRepository repo = new SqliteTrackerRepository(db, inline, inline);
+        TrackerRepository repo = new RoomTrackerRepository(() -> db, inline, inline);
         RepositoryCacheTest.<Long>await(cb -> repo.addWeight(user, "Nov 1, 2026", 200.0, cb));
         assertEquals(1, RepositoryCacheTest.<List<WeightEntry>>await(cb -> repo.loadWeights(user, cb)).size());
 
         // A write made behind the repository's back is only visible after
         // the cache is cleared, which proves reads come from the cache.
-        db.addWeight(user, "Nov 2, 2026", 199.0);
+        db.weightDao().insert(WeightEntity.of(user, LocalDate.of(2026, 11, 2), 199.0));
         assertEquals(1, RepositoryCacheTest.<List<WeightEntry>>await(cb -> repo.loadWeights(user, cb)).size());
         repo.clearCache();
         assertEquals(2, RepositoryCacheTest.<List<WeightEntry>>await(cb -> repo.loadWeights(user, cb)).size());

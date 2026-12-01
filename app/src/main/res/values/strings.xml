@@ -51,6 +51,8 @@
     <string name="header_hip">Hip</string>
     <string name="menu_profile">Profile</string>
     <string name="menu_notifications">Notifications</string>
+    <string name="menu_report">Progress report</string>
+    <string name="menu_data">Your data</string>
     <string name="menu_log_out">Log out</string>
 
     <!-- Add / Edit weight -->
@@ -199,4 +201,72 @@
     <string name="confirm_unusual_body">%1$s lb is far from your recent weights. Is it correct?</string>
     <string name="confirm_unusual_save">Save anyway</string>
     <string name="confirm_unusual_edit">Edit</string>
+    <!-- Progress report, data export and import, account deletion (version 4.0, Enhancement Three) -->
+    <string name="report_title">Progress report</string>
+    <string name="report_weekly">Weekly</string>
+    <string name="report_monthly">Monthly</string>
+    <string name="report_total_label">SINCE YOUR FIRST ENTRY</string>
+    <string name="report_total_change">%1$s lb</string>
+    <string name="report_total_none">Log a weight to start your report.</string>
+    <string name="report_empty">Weekly and monthly averages appear here once you log a weight.</string>
+    <string name="report_week_of">Week of %1$s</string>
+    <string name="report_average">%1$s lb average</string>
+    <string name="report_low_high">Low %1$s, high %2$s</string>
+    <string name="report_change">%1$s lb</string>
+    <plurals name="report_entries">
+        <item quantity="one">%d entry</item>
+        <item quantity="other">%d entries</item>
+    </plurals>
+
+    <string name="data_title">Your data</string>
+    <string name="data_export_label">EXPORT</string>
+    <string name="data_export_body">Save your weight history as a CSV file that opens in any spreadsheet app, for example to share with a coach or doctor. The file is not encrypted, so keep it somewhere you trust.</string>
+    <string name="action_export_csv">Export CSV</string>
+    <plurals name="data_exported">
+        <item quantity="one">Exported %d entry</item>
+        <item quantity="other">Exported %d entries</item>
+    </plurals>
+    <string name="data_export_failed">Could not export your data. Please try again.</string>
+
+    <string name="data_import_label">IMPORT</string>
+    <string name="data_import_body">Add weights from a CSV file with a date,weight_lb header and one entry per line, for example 2026-11-05,205.6. Days you have already logged are left as they are.</string>
+    <string name="action_import_csv">Import CSV</string>
+    <plurals name="data_imported">
+        <item quantity="one">Imported %d entry.</item>
+        <item quantity="other">Imported %d entries.</item>
+    </plurals>
+    <plurals name="data_import_skipped">
+        <item quantity="one">%d line was skipped:</item>
+        <item quantity="other">%d lines were skipped:</item>
+    </plurals>
+    <string name="data_import_line">Line %1$d: %2$s</string>
+    <plurals name="data_import_more">
+        <item quantity="one">and %d more</item>
+        <item quantity="other">and %d more</item>
+    </plurals>
+    <string name="data_import_failed">Could not read that file. Please try again.</string>
+    <string name="csv_file_empty">That file is empty.</string>
+    <string name="csv_file_no_header">The first line of the file must be date,weight_lb.</string>
+    <string name="csv_file_too_large">That file is too large to import.</string>
+    <string name="csv_file_too_many_rows">That file has more than 5,000 entries. Split it into smaller files.</string>
+    <string name="csv_row_columns">needs exactly two values, a date and a weight</string>
+    <string name="csv_row_bad_date">the date must be written as year-month-day, such as 2026-11-05</string>
+    <string name="csv_row_future_date">the date is in the future</string>
+    <string name="csv_row_bad_number">the weight must be a plain number, such as 205.6</string>
+    <string name="csv_row_out_of_range">the weight must be between 50 and 1,000 lb</string>
+    <string name="csv_row_duplicate">this date appears more than once in the file</string>
+    <string name="csv_row_already_logged">you already logged a weight for this date</string>
+
+    <string name="data_delete_label">DELETE ACCOUNT</string>
+    <string name="data_delete_body">Permanently deletes your account and every weight, goal, measurement, and profile detail stored with it on this phone. This cannot be undone.</string>
+    <string name="action_delete_account">Delete account</string>
+    <string name="data_delete_confirm_title">Delete your account?</string>
+    <string name="data_delete_confirm_body">Enter your password to confirm. Everything stored for this account will be erased.</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="data_delete_password_required">Enter your password.</string>
+    <string name="data_delete_wrong_password">That password is not correct.</string>
+    <string name="data_delete_locked">Too many incorrect attempts. Try again in 15 minutes.</string>
+    <string name="data_delete_failed">Could not delete your account. Please try again.</string>
+    <string name="toast_account_deleted">Your account and its data were deleted.</string>
 </resources>

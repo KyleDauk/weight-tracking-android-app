@@ -3,7 +3,8 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  2.0 (Enhancement One: software design and engineering)
+ * Version:  4.0 (Enhancement Three: databases).
+ *           Version 2.0 added this class in Enhancement One.
  * Purpose:  Test double for UserStore that keeps accounts in a map.
  */
 package com.example.weighttracking.security;
@@ -20,6 +21,16 @@ public class InMemoryUserStore implements UserStore {
     @Override
     public UserRecord findByUsername(String username) {
         return byName.get(username);
+    }
+
+    @Override
+    public UserRecord findById(long userId) {
+        for (UserRecord r : byName.values()) {
+            if (r.id == userId) {
+                return r;
+            }
+        }
+        return null;
     }
 
     @Override

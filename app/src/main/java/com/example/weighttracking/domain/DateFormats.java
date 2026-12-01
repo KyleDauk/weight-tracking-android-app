@@ -3,10 +3,10 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  3.0 (Enhancement Two: algorithms and data structures).
+ * Version:  4.0 (Enhancement Three: databases).
  *           Version 2.0 added this class in Enhancement One.
- * Purpose:  The single definition of how dates are written and read, and
- *           the conversion from stored text to sortable LocalDate keys.
+ * Purpose:  The single definition of how dates are shown and typed, and
+ *           the conversion from display text to sortable LocalDate keys.
  */
 package com.example.weighttracking.domain;
 
@@ -33,9 +33,10 @@ import java.util.Locale;
  *     call" (an allocation per call on the background thread) is no longer
  *     needed.
  *
- * Storage still uses the display text, so no database migration is needed
- * here; moving the column to ISO-8601 belongs to Enhancement Three
- * (databases).
+ * Version 4.0 (Enhancement Three): the database now stores ISO-8601 text
+ * through the Room Converters class, and the version 3 migration uses
+ * parseLocalDate to convert every older row. This class is now used only
+ * for what the user sees and types.
  */
 public final class DateFormats {
 

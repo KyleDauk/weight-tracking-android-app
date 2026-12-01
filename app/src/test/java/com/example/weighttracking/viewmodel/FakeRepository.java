@@ -3,7 +3,7 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  3.0 (Enhancement Two: algorithms and data structures).
+ * Version:  4.0 (Enhancement Three: databases).
  *           Version 2.0 added this test double in Enhancement One.
  * Purpose:  In-memory, synchronous TrackerRepository for ViewModel tests.
  *           Weight reads go through the real WeightHistory and
@@ -14,6 +14,7 @@ package com.example.weighttracking.viewmodel;
 
 import com.example.weighttracking.data.Dashboard;
 import com.example.weighttracking.data.MeasurementEntry;
+import com.example.weighttracking.data.ProgressReport;
 import com.example.weighttracking.data.TrackerRepository;
 import com.example.weighttracking.data.UserProfile;
 import com.example.weighttracking.data.WeightEntry;
@@ -23,8 +24,14 @@ import com.example.weighttracking.domain.GoalSummary;
 import com.example.weighttracking.domain.analytics.OutlierDetector;
 import com.example.weighttracking.domain.analytics.TrendAnalyzer;
 import com.example.weighttracking.domain.analytics.WeightHistory;
+import com.example.weighttracking.domain.csv.WeightCsv;
 
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
 import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -185,6 +192,73 @@ public class FakeRepository implements TrackerRepository {
         if (!failWrites) {
             profile.setHeightInches(heightInches);
             heightSaves++;
+        }
+        answer(failWrites, null, cb);
+    }
+
+    // ---------- version 4.0 ----------
+
+    /** Answer for loadReport; tests set it directly. */
+    public ProgressReport report;
+    public ProgressReport.Period lastReportPeriod;
+    public boolean accountDeleted;
+
+    @Override
+    public void loadReport(long userId, ProgressReport.Period period,
+                           Callback<ProgressReport> cb) {
+        lastReportPeriod = period;
+        answer(failReads, report, cb);
+    }
+
+    @Override
+    public void exportCsv(long userId, TextSink sink, Callback<Integer> cb) {
+        if (failReads) {
+            answer(true, null, cb);
+            return;
+        }
+        List<WeightCsv.Row> rows = new ArrayList<>();
+        for (WeightEntry w : weights) {
+            rows.add(new WeightCsv.Row(DateFormats.parseLocalDate(w.getEntryDate()),
+                    w.getWeightValue()));
+        }
+        try (Writer out = sink.open()) {
+            WeightCsv.write(out, rows);
+            answer(false, rows.size(), cb);
+        } catch (IOException e) {
+            cb.onComplete(Result.failure(e));
+        }
+    }
+
+    @Override
+    public void importCsv(long userId, TextSource source, LocalDate today,
+                          Callback<WeightCsv.ParseResult> cb) {
+        if (failWrites) {
+            answer(true, null, cb);
+            return;
+        }
+        Set<LocalDate> logged = new HashSet<>();
+        for (WeightEntry w : weights) {
+            logged.add(DateFormats.parseLocalDate(w.getEntryDate()));
+        }
+        try (Reader in = source.open()) {
+            WeightCsv.ParseResult parsed = WeightCsv.read(in, today, logged);
+            for (WeightCsv.Row r : parsed.accepted) {
+                weights.add(0, new WeightEntry(nextId++, DateFormats.format(r.date),
+                        r.weightLb, null));
+            }
+            answer(false, parsed, cb);
+        } catch (IOException e) {
+            cb.onComplete(Result.failure(e));
+        }
+    }
+
+    @Override
+    public void deleteAccount(long userId, Callback<Void> cb) {
+        if (!failWrites) {
+            accountDeleted = true;
+            weights.clear();
+            measurements.clear();
+            goal = null;
         }
         answer(failWrites, null, cb);
     }

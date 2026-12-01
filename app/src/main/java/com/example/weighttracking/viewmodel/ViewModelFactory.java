@@ -3,7 +3,7 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  3.0 (Enhancement Two: algorithms and data structures).
+ * Version:  4.0 (Enhancement Three: databases).
  *           Version 2.0 added this class in Enhancement One.
  * Purpose:  Builds each ViewModel with its dependencies.
  */
@@ -53,6 +53,11 @@ public final class ViewModelFactory implements ViewModelProvider.Factory {
             vm = new MeasurementsViewModel(container.repository(), userId, Clock.SYSTEM);
         } else if (modelClass == ProfileViewModel.class) {
             vm = new ProfileViewModel(container.repository(), userId);
+        } else if (modelClass == ReportViewModel.class) {
+            vm = new ReportViewModel(container.repository(), userId);
+        } else if (modelClass == DataViewModel.class) {
+            vm = new DataViewModel(container.repository(), container.authService(), userId,
+                    container.ioExecutor(), container.mainExecutor(), Clock.SYSTEM);
         } else {
             throw new IllegalArgumentException("Unknown ViewModel: " + modelClass.getName());
         }

@@ -3,9 +3,9 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  2.0 (Enhancement One: software design and engineering).
- *           Version 1.0 written for CS 360, Mobile Architecture and
- *           Programming (August 2026).
+ * Version:  4.0 (Enhancement Three: databases).
+ *           Earlier: 2.0 (Enhancement One) and 1.0 (CS 360, Mobile
+ *           Architecture and Programming, August 2026).
  * Purpose:  Immutable model for one weight reading.
  */
 package com.example.weighttracking.data;
@@ -13,8 +13,9 @@ package com.example.weighttracking.data;
 /**
  * A single weight reading.
  *
- * Produced by {@link com.example.weighttracking.data.DatabaseHelper#getAllWeights} reading from the weights
- * table; the change field is recalculated on every read rather than stored,
+ * Produced by
+ * {@link com.example.weighttracking.domain.analytics.WeightHistory#rowsNewestFirst}
+ * from the weights table; the change field is recalculated on every read rather than stored,
  * so it never goes stale after an add or delete.
  */
 public class WeightEntry {

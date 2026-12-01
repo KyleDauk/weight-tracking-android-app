@@ -3,13 +3,14 @@
  * Author:   Kyle Dauk
  * Course:   CS 499 Computer Science Capstone, SNHU
  * Date:     November 2026
- * Version:  3.0 (Enhancement Two: algorithms and data structures).
+ * Version:  4.0 (Enhancement Three: databases).
  *           Version 2.0 added this test class in Enhancement One.
  * Purpose:  End-to-end UI tests run on the JVM with Robolectric and
  *           Espresso: login, account creation, session protection, logout,
  *           saving a weight that triggers the goal notification, and
  *           (version 3.0) the trend card, date ordering, and the
- *           unusual-value confirmation dialog.
+ *           unusual-value confirmation dialog, and (version 4.0) the SQL
+ *           progress report and password-confirmed account deletion.
  */
 package com.example.weighttracking.ui;
 
@@ -45,6 +46,7 @@ import com.example.weighttracking.LoginActivity;
 import com.example.weighttracking.R;
 import com.example.weighttracking.WeightGridActivity;
 import com.example.weighttracking.data.AppContainer;
+import com.example.weighttracking.data.db.DatabaseProvider;
 import com.example.weighttracking.security.AuthService;
 import com.example.weighttracking.security.SessionManager;
 
@@ -71,13 +73,13 @@ public class AppFlowTest {
     public void setUp() {
         context = ApplicationProvider.getApplicationContext();
         AppContainer.resetForTesting();
-        context.deleteDatabase("weight_tracking.db");
+        context.deleteDatabase(DatabaseProvider.NAME);
     }
 
     @After
     public void tearDown() {
         AppContainer.resetForTesting();
-        context.deleteDatabase("weight_tracking.db");
+        context.deleteDatabase(DatabaseProvider.NAME);
     }
 
     /**
@@ -300,5 +302,70 @@ public class AppFlowTest {
                 (androidx.appcompat.app.AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
         dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick();
         waitUntil("saved after confirming", activity::isFinishing);
+    }
+
+    // ---------- version 4.0 (Enhancement Three) ----------
+
+    @Test
+    public void progressReportShowsSqlAveragesForEachPeriod() {
+        long userId = signInTestUser();
+        java.time.LocalDate today = java.time.LocalDate.now();
+        seed(userId, com.example.weighttracking.domain.DateFormats.format(today), 200.0);
+
+        ActivityController<com.example.weighttracking.ReportActivity> controller =
+                Robolectric.buildActivity(com.example.weighttracking.ReportActivity.class).setup();
+        com.example.weighttracking.ReportActivity activity = controller.get();
+        androidx.recyclerview.widget.RecyclerView list = activity.findViewById(R.id.recyclerReport);
+        waitUntil("weekly row", () -> list.getAdapter() != null && list.getAdapter().getItemCount() == 1);
+        list.measure(0, 0);
+        list.layout(0, 0, 1080, 2000);
+        android.widget.TextView average = list.getChildAt(0).findViewById(R.id.textAverage);
+        assertEquals("200.0 lb average", average.getText().toString());
+        android.widget.TextView total = activity.findViewById(R.id.textTotalChange);
+        assertEquals("+0.0 lb", total.getText().toString());
+
+        activity.findViewById(R.id.buttonMonthly).performClick();
+        String month = today.format(java.time.format.DateTimeFormatter.ofPattern("MMMM uuuu",
+                java.util.Locale.US));
+        waitUntil("monthly row", () -> {
+            list.measure(0, 0);
+            list.layout(0, 0, 1080, 2000);
+            return list.getChildCount() == 1 && month.equals(((android.widget.TextView)
+                    list.getChildAt(0).findViewById(R.id.textPeriod)).getText().toString());
+        });
+    }
+
+    @Test
+    public void deletingTheAccountNeedsThePasswordAndErasesIt() {
+        long userId = signInTestUser();
+        seed(userId, com.example.weighttracking.domain.DateFormats.format(java.time.LocalDate.now()), 200.0);
+
+        ActivityController<com.example.weighttracking.DataActivity> controller =
+                Robolectric.buildActivity(com.example.weighttracking.DataActivity.class).setup();
+        com.example.weighttracking.DataActivity activity = controller.get();
+        activity.findViewById(R.id.buttonDeleteAccount).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+
+        androidx.appcompat.app.AlertDialog dialog =
+                (androidx.appcompat.app.AlertDialog) org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        EditText password = dialog.findViewById(R.id.editConfirmPassword);
+        com.google.android.material.textfield.TextInputLayout layout =
+                dialog.findViewById(R.id.layoutConfirmPassword);
+
+        password.setText("Wrong1234");
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick();
+        waitUntil("wrong password rejected", () -> layout.getError() != null);
+        assertEquals(context.getString(R.string.data_delete_wrong_password), layout.getError().toString());
+        assertTrue("Dialog stays open", dialog.isShowing());
+
+        password.setText("Password1");
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick();
+        waitUntil("returned to login", activity::isFinishing);
+        assertEquals(SessionManager.State.SIGNED_OUT, SessionManager.getInstance().check());
+        Intent next = shadowOf(activity).getNextStartedActivity();
+        assertEquals(LoginActivity.class.getName(), next.getComponent().getClassName());
+
+        assertEquals("The account no longer exists", AuthService.Status.INVALID_CREDENTIALS,
+                AppContainer.get(context).authService().logIn("JohnDoe", "Password1").status);
     }
 }
